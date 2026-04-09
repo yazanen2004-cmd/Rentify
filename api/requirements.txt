@@ -1,0 +1,32 @@
+# ── Core ─────────────────────────────────────────────────────────────────────
+fastapi
+uvicorn[standard]
+pydantic>=2.0
+pydantic-settings
+
+# ── Database ─────────────────────────────────────────────────────────────────
+sqlalchemy>=2.0
+psycopg2-binary
+geoalchemy2
+alembic
+
+# ── Auth & Security ──────────────────────────────────────────────────────────
+python-jose[cryptography]
+bcrypt
+python-multipart
+
+# ── Async Workers ────────────────────────────────────────────────────────────
+celery[redis]
+redis
+
+# ── AI / Vision Pipeline ────────────────────────────────────────────────────
+requests
+Pillow
+imagehash
+
+# ── Payments ─────────────────────────────────────────────────────────────────
+stripe
+
+# ── Utilities ────────────────────────────────────────────────────────────────
+python-dotenv
+email-validator

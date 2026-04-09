@@ -1,0 +1,43 @@
+services:
+  # ── Express API Server ───────────────────────────────────
+  # Connects to your LOCAL PostgreSQL (not a Docker DB)
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: rentify-server
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      DB_USER: postgres
+      DB_PASSWORD: password
+      DB_HOST: host.docker.internal
+      DB_PORT: 5432
+      DB_NAME: rentify_db
+      PORT: 5000
+
+  # ── Vite Dashboard ──────────────────────────────────────
+  dashboard:
+    build:
+      context: ./dashboard
+      dockerfile: Dockerfile
+    container_name: rentify-dashboard
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_URL: http://localhost:5000
+
+  # ── Next.js Website ─────────────────────────────────────
+  website:
+    build:
+      context: ./website
+      dockerfile: Dockerfile
+    container_name: rentify-website
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      INTERNAL_API_URL: http://rentify-server:5000
+      NEXT_PUBLIC_API_URL: http://localhost:5000

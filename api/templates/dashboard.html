@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Rentify Hosting Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "error-container": "#ffdad6",
+                        "on-error-container": "#93000a",
+                        "inverse-primary": "#ffb2b6",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary-fixed-variant": "#454747",
+                        "surface-dim": "#dcd9d9",
+                        "on-error": "#ffffff",
+                        "primary-fixed-dim": "#ffb2b6",
+                        "on-tertiary": "#ffffff",
+                        "secondary": "#5f5e5e",
+                        "on-secondary-fixed-variant": "#474746",
+                        "on-tertiary-fixed": "#1a1c1c",
+                        "on-primary": "#ffffff",
+                        "surface-bright": "#fcf9f8",
+                        "on-tertiary-container": "#fdfcfc",
+                        "surface-container-low": "#f6f3f2",
+                        "secondary-fixed-dim": "#c8c6c5",
+                        "on-surface": "#1b1c1c",
+                        "surface-variant": "#e5e2e1",
+                        "surface": "#fcf9f8",
+                        "error": "#ba1a1a",
+                        "surface-container-highest": "#e5e2e1",
+                        "secondary-container": "#e2dfde",
+                        "on-secondary-fixed": "#1b1c1c",
+                        "on-secondary-container": "#636262",
+                        "on-primary-fixed": "#40000d",
+                        "on-primary-container": "#fffbff",
+                        "tertiary-fixed": "#e2e2e2",
+                        "on-background": "#1b1c1c",
+                        "surface-tint": "#be0038",
+                        "on-primary-fixed-variant": "#920029",
+                        "on-surface-variant": "#5c3f41",
+                        "background": "#fcf9f8",
+                        "surface-container-high": "#eae7e7",
+                        "primary-fixed": "#ffdada",
+                        "tertiary": "#5b5c5c",
+                        "inverse-surface": "#303030",
+                        "secondary-fixed": "#e5e2e1",
+                        "primary": "#ba0036",
+                        "primary-container": "#e21e4a",
+                        "on-secondary": "#ffffff",
+                        "outline": "#906f70",
+                        "inverse-on-surface": "#f3f0ef",
+                        "surface-container": "#f0eded",
+                        "outline-variant": "#e5bdbe",
+                        "tertiary-fixed-dim": "#c6c6c6",
+                        "tertiary-container": "#737575"
+                    },
+                    fontFamily: {
+                        "headline": ["Plus Jakarta Sans"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, .font-headline { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col">
+<!-- Top Navigation Bar -->
+<nav class="w-full border-b border-zinc-100 dark:border-zinc-800 sticky top-0 z-50 bg-[#fcf9f8] shadow-[0_2px_4px_rgba(0,0,0,0.04)] backdrop-blur-xl flex justify-between items-center px-6 md:px-12 h-20">
+<div class="flex items-center gap-8">
+<a href="/hosting" class="text-[#FF385C] text-2xl font-bold tracking-tighter">Rentify Hosting</a>
+<div class="hidden md:flex items-center gap-6 font-['Plus_Jakarta_Sans'] font-semibold tracking-tight">
+<a class="text-zinc-900 border-b-2 border-zinc-900 pb-4 pt-1" href="/hosting">Overview</a>
+<a class="text-zinc-500 hover:text-zinc-800 pb-4 pt-1 transition-colors" href="/hosting/add">Setup</a>
+<a class="text-zinc-500 hover:text-zinc-800 pb-4 pt-1 transition-colors" href="/hosting/pricing">Calendar</a>
+<a class="text-zinc-500 hover:text-zinc-800 pb-4 pt-1 transition-colors" href="/hosting/dashboard">Dashboard</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<a href="/" class="hidden lg:block text-sm font-semibold hover:bg-zinc-100 px-4 py-2 rounded-full transition-all">Switch to traveling</a>
+<div class="flex items-center gap-2">
+<button class="p-2 hover:bg-zinc-100 rounded-full transition-all">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<a href="/login" class="flex items-center gap-2 p-1 pl-3 border border-zinc-200 rounded-full hover:shadow-md transition-all">
+<span class="material-symbols-outlined">menu</span>
+<span class="material-symbols-outlined text-zinc-500" style="font-variation-settings: 'FILL' 1;">account_circle</span>
+</a>
+</div>
+</div>
+</nav>
+<div class="flex flex-1 overflow-hidden">
+<!-- Side Navigation Bar (Desktop) -->
+<aside class="hidden lg:flex flex-col p-4 gap-2 h-full w-64 border-r border-zinc-100 bg-white font-['Inter'] text-sm">
+<div class="mb-8 px-4 py-6 rounded-2xl bg-surface-container-low">
+<h3 class="font-headline font-bold text-lg">Welcome back</h3>
+<p class="text-zinc-500 text-xs mt-1">Superhost status: Active</p>
+</div>
+<nav class="space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 text-zinc-900 font-bold bg-zinc-50 rounded-lg" href="/hosting/dashboard">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+                    Today
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 text-zinc-500 hover:bg-zinc-50 transition-all rounded-lg" href="/contact">
+<span class="material-symbols-outlined">chat_bubble</span>
+                    Inbox
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 text-zinc-500 hover:bg-zinc-50 transition-all rounded-lg" href="/hosting/pricing">
+<span class="material-symbols-outlined">calendar_today</span>
+                    Calendar
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 text-zinc-500 hover:bg-zinc-50 transition-all rounded-lg" href="/hosting/dashboard">
+<span class="material-symbols-outlined">analytics</span>
+                    Insights
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 text-zinc-500 hover:bg-zinc-50 transition-all rounded-lg" href="/hosting">
+<span class="material-symbols-outlined">menu</span>
+                    Menu
+                </a>
+</nav>
+<div class="mt-auto p-4 bg-primary/5 rounded-xl border border-primary/10">
+<p class="text-xs font-semibold text-primary mb-2">Host Tip</p>
+<p class="text-xs text-zinc-600 leading-relaxed">Respond to inquiries within 1 hour to maintain your response rate.</p>
+</div>
+</aside>
+<!-- Main Canvas -->
+<main class="flex-1 overflow-y-auto bg-surface pb-24 lg:pb-8">
+<div class="max-w-7xl mx-auto px-6 md:px-12 py-10">
+<!-- Editorial Header -->
+<header class="mb-12">
+<h1 class="text-4xl md:text-5xl font-headline font-extrabold tracking-tight text-on-surface mb-2">Your hosting today</h1>
+<p class="text-secondary text-lg">You have 3 check-outs and 2 upcoming reservations to manage.</p>
+</header>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+<!-- Main To-Do Section (High Impact Card) -->
+<section class="md:col-span-8 flex flex-col gap-6">
+<div class="bg-surface-container-lowest rounded-xl p-8 shadow-[0_12px_40px_rgba(27,28,28,0.06)]">
+<h2 class="text-xl font-headline font-bold mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">assignment</span>
+                                Host To-do
+                            </h2>
+<div class="space-y-4">
+<div class="flex items-start gap-4 p-4 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors group">
+<div class="w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="Portrait of a friendly smiling guest with modern glasses in a bright studio setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCHX8D_Gd93NpXIe0vqima_drSXY1UmBaAKEi8Jx7VkQSDzlMshQlpoDi2xrN3GJYp3B1Ibh-Zj-nBEfuot-KvjEsybluY_Hm6931LmFxP7NTvaVB9Xh-1oIVWttd2trFNK15XdBPlnTwebGxzyntW8WtZ4za-3GN69JHjQkStW0eVhb0qHkxvXg0vgXqu6hq95wCJklKkZFNrstW7qQEPO7e06dKQ7MtowGXAdrIiYbScbuCZ7wQDAyRA8CWT9yWYCF_qedj1K-w"/>
+</div>
+<div class="flex-1">
+<p class="font-semibold text-on-surface">Review Marco's stay</p>
+<p class="text-sm text-secondary">Checked out yesterday. Sharing your experience helps the community.</p>
+</div>
+<button class="text-sm font-bold text-primary px-4 py-2 hover:bg-primary/5 rounded-lg transition-all">Write review</button>
+</div>
+<div class="flex items-start gap-4 p-4 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors group">
+<div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary flex-shrink-0">
+<span class="material-symbols-outlined">chat</span>
+</div>
+<div class="flex-1">
+<p class="font-semibold text-on-surface">Respond to inquiry</p>
+<p class="text-sm text-secondary">Sarah asked about late check-in for this Friday.</p>
+</div>
+<button class="text-sm font-bold text-primary px-4 py-2 hover:bg-primary/5 rounded-lg transition-all">Reply</button>
+</div>
+<div class="flex items-start gap-4 p-4 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors group">
+<div class="w-12 h-12 rounded-full bg-secondary-container flex items-center justify-center text-secondary flex-shrink-0">
+<span class="material-symbols-outlined">cleaning_services</span>
+</div>
+<div class="flex-1">
+<p class="font-semibold text-on-surface">Confirm cleaning service</p>
+<p class="text-sm text-secondary">Next turnover scheduled for tomorrow at 11:00 AM.</p>
+</div>
+<button class="text-sm font-bold text-on-surface px-4 py-2 hover:bg-zinc-200 rounded-lg transition-all">Manage</button>
+</div>
+</div>
+</div>
+<!-- Reservations List -->
+<div class="bg-surface-container-lowest rounded-xl p-8 shadow-[0_12px_40px_rgba(27,28,28,0.06)]">
+<div class="flex justify-between items-center mb-6">
+<h2 class="text-xl font-headline font-bold">Upcoming reservations</h2>
+<button class="text-sm font-bold underline decoration-zinc-300 underline-offset-4 hover:decoration-primary">View all</button>
+</div>
+<div class="overflow-hidden">
+<table class="w-full text-left">
+<thead>
+<tr class="border-b border-surface-container">
+<th class="pb-4 text-xs font-bold text-secondary uppercase tracking-wider">Guest</th>
+<th class="pb-4 text-xs font-bold text-secondary uppercase tracking-wider">Dates</th>
+<th class="pb-4 text-xs font-bold text-secondary uppercase tracking-wider">Status</th>
+<th class="pb-4 text-xs font-bold text-secondary uppercase tracking-wider text-right">Payout</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container">
+<tr>
+<td class="py-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Close-up profile photo of a young woman with a warm expression and natural lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBlxrk7o8sN9HlzlDm_F0xoN29z8-QpV3uDvpiZ2xFDkrxI-2jgObqfJbMhEGos9RpwpSPXJwA6tVV4d3T3nKKUz4SnQJsvfxFbo7m78BO80elZqdZbYOGXDhoiI59wqEuNoHlV9Nti8fWaru3pEGEdNZQI8Wzt9CTNVPjZCuIa8zKQkJReT8w3tTLONIiUnzLnuUhqHVn_-dTAewYG1SoslyjqTwJqWPdgg06ejY2kEWtbJy4YnggqOmI6tL2unxVn0drODqasPw"/>
+</div>
+<span class="font-medium">Elena Vance</span>
+</div>
+</td>
+<td class="py-4 text-sm">Oct 12 – 15</td>
+<td class="py-4">
+<span class="inline-block px-2 py-1 rounded-md bg-green-100 text-green-700 text-xs font-bold">Confirmed</span>
+</td>
+<td class="py-4 text-right font-medium">$420.00</td>
+</tr>
+<tr>
+<td class="py-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Portrait of a young man with a slight beard in soft natural daylight outdoors" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBtApg0Yc1zmDvloTWGcd5J0jJUo8qe8hEVVobNFCUzS2f4OOG-Drzb0uQHk5Y00-oh6-LYp2OJqojROv7Wpta_4Ec9oshimR0FMZxJ_lbM8fD5Vh9OwGr4Ko4PmttFSaCW2YYCldiXR3i1oqBr0Mw2SU15gMQUT6EKIxQILW9ezbZOJKEpp7l0-aXYunJJdMz0fbKhBGj2SnU06u1Z5s3-P2Hrhpi6DMgZ5-wQPx7vDM53v-QudsGBthGroHKMsPjqUGNsiZw7Ow"/>
+</div>
+<span class="font-medium">Julian Ross</span>
+</div>
+</td>
+<td class="py-4 text-sm">Oct 18 – 22</td>
+<td class="py-4">
+<span class="inline-block px-2 py-1 rounded-md bg-zinc-100 text-zinc-600 text-xs font-bold">Arriving soon</span>
+</td>
+<td class="py-4 text-right font-medium">$850.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- Performance Sidebar (Asymmetric Side) -->
+<aside class="md:col-span-4 flex flex-col gap-6">
+<!-- Metrics Card -->
+<div class="bg-surface-container-highest rounded-xl p-8">
+<h2 class="text-lg font-headline font-bold mb-6">Performance</h2>
+<div class="space-y-8">
+<div>
+<p class="text-sm text-secondary mb-1">Total earnings (October)</p>
+<p class="text-3xl font-headline font-extrabold">$2,840.45</p>
+<div class="mt-2 flex items-center gap-2 text-xs font-bold text-green-600">
+<span class="material-symbols-outlined text-sm">trending_up</span>
+                                        12% from last month
+                                    </div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div class="bg-surface-container-lowest p-4 rounded-xl">
+<p class="text-xs text-secondary font-medium">Rating</p>
+<div class="flex items-center gap-1 mt-1">
+<span class="text-xl font-bold">4.92</span>
+<span class="material-symbols-outlined text-sm text-primary" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-4 rounded-xl">
+<p class="text-xs text-secondary font-medium">Occupancy</p>
+<p class="text-xl font-bold mt-1">88%</p>
+</div>
+</div>
+</div>
+<button class="w-full mt-8 py-3 bg-on-surface text-surface text-sm font-bold rounded-lg hover:opacity-90 transition-opacity">View details</button>
+</div>
+<!-- Listing Summary -->
+<div class="bg-surface-container-lowest border border-surface-container-highest rounded-xl overflow-hidden shadow-sm">
+<div class="h-40 w-full relative">
+<img class="w-full h-full object-cover" data-alt="Modern minimalist living room with large windows showing lush pine trees outside and designer furniture" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDXSJnMXdiVI7DLIxTYq7PEr3Ai8BJE2EbAYWUkuJtPrVpSqmw3c4LUdBGgm3Fi7rVxZo0GfrvKuXezory1_1xinBY6fvZbVI6B_0gHkx7OAGwCpXRdGmXeiGUh8tgw4pDtDHpW8yc0lj_8KnP-FapTFSbJDzMj-UrJWpI1EYHs7kn1UoT9_grC3rujCjBW2hf8lByb6w5BWcJlYvh29pDGDSuISg505997jnooX5QlgfMGRbS1CZJd3hHBBJpxK62LS_1YDl8r8g"/>
+<div class="absolute top-4 right-4 bg-white/90 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest">Active</div>
+</div>
+<div class="p-6">
+<h3 class="font-bold text-on-surface">The Glass House Retreat</h3>
+<p class="text-sm text-secondary mt-1">Aspen, Colorado</p>
+<div class="mt-4 flex items-center justify-between">
+<div class="flex -space-x-2">
+<div class="w-8 h-8 rounded-full border-2 border-white bg-zinc-200 flex items-center justify-center text-[10px] font-bold">MT</div>
+<div class="w-8 h-8 rounded-full border-2 border-white bg-zinc-300 flex items-center justify-center text-[10px] font-bold">SK</div>
+</div>
+<span class="text-xs text-zinc-400">2 Co-hosts</span>
+</div>
+</div>
+</div>
+</aside>
+</div>
+</div>
+</main>
+</div>
+<!-- Bottom Navigation Bar (Mobile only) -->
+<nav class="lg:hidden fixed bottom-0 left-0 right-0 flex justify-around py-3 z-50 bg-white/80 dark:bg-black/80 backdrop-blur-lg border-t border-zinc-200 dark:border-zinc-800 pb-safe shadow-[0_-2px_10px_rgba(0,0,0,0.05)] text-[10px] font-medium font-['Inter']">
+<a class="flex flex-col items-center text-[#FF385C]" href="/hosting/dashboard">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">view_day</span>
+<span>Today</span>
+</a>
+<a class="flex flex-col items-center text-zinc-400 dark:text-zinc-500" href="/contact">
+<span class="material-symbols-outlined">mail</span>
+<span>Inbox</span>
+</a>
+<a class="flex flex-col items-center text-zinc-400 dark:text-zinc-500" href="/hosting/pricing">
+<span class="material-symbols-outlined">event</span>
+<span>Calendar</span>
+</a>
+<a class="flex flex-col items-center text-zinc-400 dark:text-zinc-500" href="/hosting">
+<span class="material-symbols-outlined">menu</span>
+<span>Menu</span>
+</a>
+</nav>
+<!-- Contextual FAB (Hidden on details, visible on dashboard) -->
+<div class="fixed bottom-24 right-6 lg:bottom-10 lg:right-10">
+<a href="/hosting/add" class="bg-primary hover:bg-primary-container text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-all active:scale-95 group">
+<span class="material-symbols-outlined">add</span>
+<span class="max-w-0 overflow-hidden group-hover:max-w-xs group-hover:ml-2 transition-all duration-300 whitespace-nowrap text-sm font-bold">New listing</span>
+</a>
+</div>
+</body></html>

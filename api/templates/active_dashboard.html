@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Hosting Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-effect {
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fcf9f8;
+        }
+        h1, h2, h3, .headline {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ba0036",
+                        "on-tertiary": "#ffffff",
+                        "primary-fixed": "#ffdada",
+                        "surface-container-highest": "#e5e2e1",
+                        "on-primary-fixed": "#40000d",
+                        "tertiary": "#5b5c5c",
+                        "secondary-fixed": "#e5e2e1",
+                        "surface": "#fcf9f8",
+                        "tertiary-fixed-dim": "#c6c6c6",
+                        "surface-variant": "#e5e2e1",
+                        "on-secondary": "#ffffff",
+                        "inverse-primary": "#ffb2b6",
+                        "on-primary-fixed-variant": "#920029",
+                        "inverse-surface": "#303030",
+                        "background": "#fcf9f8",
+                        "error": "#ba1a1a",
+                        "on-tertiary-fixed-variant": "#454747",
+                        "secondary": "#5f5e5e",
+                        "primary-fixed-dim": "#ffb2b6",
+                        "on-surface-variant": "#5c3f41",
+                        "surface-tint": "#be0038",
+                        "surface-container-lowest": "#ffffff",
+                        "outline-variant": "#e5bdbe",
+                        "on-secondary-fixed-variant": "#474746",
+                        "error-container": "#ffdad6",
+                        "surface-container-low": "#f6f3f2",
+                        "surface-dim": "#dcd9d9",
+                        "on-tertiary-container": "#fdfcfc",
+                        "tertiary-fixed": "#e2e2e2",
+                        "outline": "#906f70",
+                        "on-tertiary-fixed": "#1a1c1c",
+                        "on-secondary-container": "#636262",
+                        "surface-container-high": "#eae7e7",
+                        "primary-container": "#e21e4a",
+                        "on-background": "#1b1c1c",
+                        "on-surface": "#1b1c1c",
+                        "surface-container": "#f0eded",
+                        "on-primary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "on-primary-container": "#fffbff",
+                        "on-error-container": "#93000a",
+                        "secondary-fixed-dim": "#c8c6c5",
+                        "secondary-container": "#e2dfde",
+                        "on-secondary-fixed": "#1b1c1c",
+                        "surface-bright": "#fcf9f8",
+                        "tertiary-container": "#737575",
+                        "inverse-on-surface": "#f3f0ef"
+                    },
+                    fontFamily: {
+                        "headline": ["Plus Jakarta Sans"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+</head>
+<body class="text-on-surface">
+<!-- Top Navigation Bar -->
+<nav class="sticky top-0 z-50 flex justify-between items-center w-full px-6 md:px-12 h-20 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-xl border-b border-zinc-200/50">
+<a href="/hosting" class="text-[#FF385C] font-bold text-2xl tracking-tighter">Hosting</a>
+<div class="hidden md:flex items-center space-x-8 font-['Plus_Jakarta_Sans'] font-semibold text-sm tracking-tight">
+<a class="text-zinc-900 dark:text-zinc-100 border-b-2 border-zinc-900 dark:border-zinc-100 pb-4" href="/hosting/dashboard/active">Dashboard</a>
+<a class="text-zinc-500 dark:text-zinc-400 pb-4 hover:text-zinc-800 transition-colors" href="/hosting/pricing">Calendar</a>
+<a class="text-zinc-500 dark:text-zinc-400 pb-4 hover:text-zinc-800 transition-colors" href="/contact">Inbox</a>
+<a class="text-zinc-500 dark:text-zinc-400 pb-4 hover:text-zinc-800 transition-colors" href="/hosting">Menu</a>
+</div>
+<div class="flex items-center gap-4">
+<a href="/" class="hidden md:block text-sm font-semibold px-4 py-2 rounded-full hover:bg-surface-container-low transition-colors">Switch to traveling</a>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined p-2 hover:bg-surface-container-low rounded-full cursor-pointer" data-icon="notifications">notifications</span>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant">
+<img alt="Host profile avatar" data-alt="professional portrait of a friendly male host with a warm smile, wearing a casual linen shirt, outdoor garden lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZ1ZGiLLAUeTe8SCg2kaFgFVwI_Q2dC_T3asIVtElf6MRmNvZQ2v2KYFA604FkTGFsEfr01ir-abF1xjtiCklKnOG2LivrQgjKSSJX6hnrDG6W_21rV-72nexJjQAkGv9mUKtBc5VD2n5jLSfmcxL09rABAyXZp88IYtbylrVxjQLeoDXyQXe5w0ysa2S853vEw72tkDZYLcL9SiHJWbA_rDNU7IVPpRLOSKg5c7DS4G4cy6eaqamWPs-VpUO9cHZ4W4bGIUfkNg"/>
+</div>
+</div>
+</div>
+</nav>
+<main class="max-w-7xl mx-auto px-6 md:px-12 py-10 mb-24">
+<!-- Welcome Header -->
+<header class="mb-12">
+<h1 class="text-4xl md:text-5xl font-extrabold tracking-tight text-on-surface mb-2">Welcome back, Julian</h1>
+<p class="text-secondary font-medium">You have 3 tasks that need your attention today.</p>
+</header>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+<!-- Host To-do List (Left Column) -->
+<section class="md:col-span-7 space-y-8">
+<div class="bg-surface-container-lowest rounded-xl p-8 shadow-[0_12px_40px_rgba(27,28,28,0.04)]">
+<div class="flex justify-between items-center mb-6">
+<h2 class="text-xl font-bold tracking-tight">Host To-do</h2>
+<span class="text-xs font-bold uppercase tracking-widest text-secondary">3 Remaining</span>
+</div>
+<div class="space-y-4">
+<div class="group flex items-center justify-between p-5 rounded-xl bg-surface-container-low hover:bg-surface-container-high transition-all cursor-pointer">
+<div class="flex items-center gap-4">
+<div class="bg-primary/10 text-primary p-3 rounded-full">
+<span class="material-symbols-outlined" data-icon="rate_review">rate_review</span>
+</div>
+<div>
+<p class="font-bold text-on-surface">Review a stay</p>
+<p class="text-sm text-secondary">Sarah checked out yesterday</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:translate-x-1 transition-transform" data-icon="chevron_right">chevron_right</span>
+</div>
+<div class="group flex items-center justify-between p-5 rounded-xl bg-surface-container-low hover:bg-surface-container-high transition-all cursor-pointer">
+<div class="flex items-center gap-4">
+<div class="bg-blue-100 text-blue-600 p-3 rounded-full">
+<span class="material-symbols-outlined" data-icon="chat_bubble">chat_bubble</span>
+</div>
+<div>
+<p class="font-bold text-on-surface">Respond to inquiry</p>
+<p class="text-sm text-secondary">New message from Marcus</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:translate-x-1 transition-transform" data-icon="chevron_right">chevron_right</span>
+</div>
+<div class="group flex items-center justify-between p-5 rounded-xl bg-surface-container-low hover:bg-surface-container-high transition-all cursor-pointer">
+<div class="flex items-center gap-4">
+<div class="bg-green-100 text-green-600 p-3 rounded-full">
+<span class="material-symbols-outlined" data-icon="cleaning_services">cleaning_services</span>
+</div>
+<div>
+<p class="font-bold text-on-surface">Confirm cleaning</p>
+<p class="text-sm text-secondary">For upcoming stay on Friday</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:translate-x-1 transition-transform" data-icon="chevron_right">chevron_right</span>
+</div>
+</div>
+</div>
+<!-- Upcoming Reservations Table -->
+<div class="bg-surface-container-lowest rounded-xl p-8 shadow-[0_12px_40px_rgba(27,28,28,0.04)]">
+<div class="flex justify-between items-center mb-8">
+<h2 class="text-xl font-bold tracking-tight">Upcoming reservations</h2>
+<button class="text-sm font-semibold text-primary underline decoration-2 underline-offset-4">View all</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead class="border-b border-surface-container-highest">
+<tr class="text-xs font-bold uppercase tracking-widest text-tertiary">
+<th class="pb-4">Guest</th>
+<th class="pb-4">Dates</th>
+<th class="pb-4">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container-low">
+<tr>
+<td class="py-5">
+<div class="flex items-center gap-3">
+<img alt="Sarah J." class="w-10 h-10 rounded-full object-cover" data-alt="close-up portrait of a young woman with a friendly expression, natural lighting, outdoors" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBOKRrLFURRu435SvT9IgJv7QZT5SK-8vqHERKGDHxY-RJBGL1_laLfrmYABT1_g-ia4SeRCs16d55uI00xfpv8B4GVQxYF3cPZhG7JdMNpfBkqlWy9MyGdwk-5VT9R6bqze4eHtrx49CfqTmT_-QSSC4YXgWI2ubpmk5BBvyrjFHWgQze4Pgd4xTFOrsD9t_lKdLU9xXrWxpAQVFJmcYi0NbmEqGN6-HGsOVg7NazFNidOewXKvElnHknJxHb2qahmzE6M4XRJ3Q"/>
+<div>
+<p class="font-bold">Sarah Jenkins</p>
+<p class="text-xs text-secondary">2 Guests</p>
+</div>
+</div>
+</td>
+<td class="py-5">
+<p class="text-sm font-medium">Oct 12 – Oct 15</p>
+</td>
+<td class="py-5">
+<span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold uppercase">Confirmed</span>
+</td>
+</tr>
+<tr>
+<td class="py-5">
+<div class="flex items-center gap-3">
+<img alt="Marcus T." class="w-10 h-10 rounded-full object-cover" data-alt="portrait of a middle-aged man with short beard and stylish glasses, smiling, soft studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBX32ah2qOcbUaDkrexbcMlDtbST1eDmj51wSuqZsbeMDmsfS53wz94Gc7TM0vH9ApmpxFNiadLGkx343Sfq1lyFDaauhxXUb6mpaM-_JQrCVYzE_JzSyMW4_6fyv-LplfWXxVzW0V9DtvXz-0Ska1O7TqYCPnFk4WVtczz3dYPBQPotZnjDNBYg3eJnr4gy1dulcEaZNvUjBKgOY7dbsqJLVYo9KrpkVYLxUgVlqosz9o7z1iGWoKggeNshOa2ea65cJMQj3X96w"/>
+<div>
+<p class="font-bold">Marcus Thorne</p>
+<p class="text-xs text-secondary">1 Guest</p>
+</div>
+</div>
+</td>
+<td class="py-5">
+<p class="text-sm font-medium">Oct 18 – Oct 22</p>
+</td>
+<td class="py-5">
+<span class="px-3 py-1 bg-surface-container-highest text-tertiary rounded-full text-xs font-bold uppercase">Inquiry</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- Right Column -->
+<aside class="md:col-span-5 space-y-8">
+<!-- Performance Card -->
+<div class="bg-[#1b1c1c] text-white rounded-xl p-8 shadow-xl overflow-hidden relative">
+<div class="absolute -top-12 -right-12 w-48 h-48 bg-primary/20 rounded-full blur-3xl"></div>
+<h2 class="text-xl font-bold tracking-tight mb-8 relative z-10">Performance</h2>
+<div class="space-y-8 relative z-10">
+<div>
+<p class="text-zinc-400 text-sm font-medium mb-1">Total Earnings (Oct)</p>
+<p class="text-4xl font-extrabold tracking-tight">$4,280.00</p>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div class="bg-white/5 border border-white/10 rounded-xl p-4">
+<p class="text-zinc-400 text-xs font-bold uppercase tracking-widest mb-1">Rating</p>
+<div class="flex items-center gap-2">
+<span class="text-2xl font-bold">4.92</span>
+<span class="material-symbols-outlined text-primary text-sm" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+</div>
+<div class="bg-white/5 border border-white/10 rounded-xl p-4">
+<p class="text-zinc-400 text-xs font-bold uppercase tracking-widest mb-1">Occupancy</p>
+<p class="text-2xl font-bold">88%</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Listing Preview Card -->
+<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-[0_12px_40px_rgba(27,28,28,0.04)] border border-surface-container-low">
+<div class="relative h-48">
+<img alt="Modern villa" class="w-full h-full object-cover" data-alt="ultra-modern luxury villa with floor-to-ceiling glass walls, swimming pool reflectivng the evening sky, minimalist architecture" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBTEI9l-lEQZZB1cU_GBQVkjhKC_6ljASd3VcECEVGgSBOuF3NLWhXEQ6GhO2JKMVksyo32O4VtiIjd2_MM94F7mVOCeXk4rq7G5DqKa3JIXUEdEf5UY8v6o_R-Nup6iVkbyndbFb0W8xndwCBqQnAqhYwO7bf9tjKS8B_xnj2DnJ4SYZaGObo_f2aOcLtdODNe69XsQv5Z7x4FacbmIjkC5ZRtG_tWhJiJvwpci6LqoujdWjae03AC-vlWR9YGHhp6f7VEqPH6mA"/>
+<div class="absolute top-4 right-4 bg-white px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow-sm">
+<span class="w-2 h-2 bg-green-500 rounded-full"></span> Active
+                        </div>
+</div>
+<div class="p-6">
+<h3 class="font-bold text-lg mb-2">Modern Minimalist loft in SoHo</h3>
+<p class="text-secondary text-sm mb-6">New York, United States</p>
+<div class="pt-6 border-t border-surface-container-low">
+<p class="text-xs font-bold uppercase tracking-widest text-tertiary mb-3">Co-hosts</p>
+<div class="flex items-center -space-x-3">
+<img alt="Co-host 1" class="w-8 h-8 rounded-full border-2 border-white object-cover" data-alt="portrait of a stylish young man with curly hair, natural light, smiling" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAW16KFeDcZTDx93u_MTRCVAiJZ_43OcACXfXQD_V9uPVyzkjWoCGcTyXBdzUqY_wdC7MdT3Dr0x1nqiuotWS9j6_zRUOJwtv1zjrVLV-BFSru8ZRStJbp6aOEt0SDOV1jUk7wHyNou-0WRbO1B0NPSDcOA7otQB7UI_z78COBTlx4xS-SAziL-AKSpaT57ZzmfoZ3eP6r218JWJL6u6M0cUzLF7WhHZCGV_lf2M5Yhd0tOBTKVdzjrFoIWsM78TKZuv-oNzdwuRg"/>
+<img alt="Co-host 2" class="w-8 h-8 rounded-full border-2 border-white object-cover" data-alt="portrait of a young woman with glasses and short hair, sophisticated look, soft focus background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0A5MZXsuBVgX37W6FQLJB5hPbwyjmcOfTWa8dCgqNKoTE6Pe5GA0KDAYkZW4fVoKSxo2fFqskX5OTJA_Dk1Yvi2CMevtcA-gmq5-C1C06Y2qIYpV_gSu9ffde40WKECbwbb27ypFXaqu4IIDT1raQaqAheYWzvhN1sIB8yAWyBqGO6ed0kEPG5atoRne797V-Ez6bapnW4MxXLwCeCdA2NAHE4PvCiX0dXK5Vo9fKkiDau6mHf0Md4bMXAyk9Ph-DrD2cd_1Cog"/>
+<div class="w-8 h-8 rounded-full border-2 border-white bg-surface-container-high flex items-center justify-center text-[10px] font-bold text-secondary">+2</div>
+</div>
+</div>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<!-- Floating Action Button -->
+<a href="/hosting/add" class="fixed bottom-24 md:bottom-10 right-6 md:right-10 w-14 h-14 bg-primary text-white rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all z-40">
+<span class="material-symbols-outlined text-3xl" data-icon="add">add</span>
+</a>
+<!-- Bottom Navigation Bar (Mobile) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-safe pt-3 backdrop-blur-2xl bg-white/90 border-t border-zinc-100">
+<a class="flex flex-col items-center justify-center text-[#FF385C] transition-transform hover:scale-110" href="/hosting/dashboard/active">
+<span class="material-symbols-outlined" data-icon="dashboard" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span class="font-['Inter'] text-[10px] font-medium mt-1">Dashboard</span>
+</a>
+<a class="flex flex-col items-center justify-center text-zinc-400 transition-transform hover:scale-110" href="/hosting/pricing">
+<span class="material-symbols-outlined" data-icon="calendar_month">calendar_month</span>
+<span class="font-['Inter'] text-[10px] font-medium mt-1">Calendar</span>
+</a>
+<a class="flex flex-col items-center justify-center text-zinc-400 transition-transform hover:scale-110 relative" href="/contact">
+<span class="material-symbols-outlined" data-icon="mail">mail</span>
+<span class="font-['Inter'] text-[10px] font-medium mt-1">Inbox</span>
+<span class="absolute top-0 right-0 w-2 h-2 bg-primary rounded-full"></span>
+</a>
+<a class="flex flex-col items-center justify-center text-zinc-400 transition-transform hover:scale-110" href="/hosting">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+<span class="font-['Inter'] text-[10px] font-medium mt-1">Menu</span>
+</a>
+</nav>
+</body></html>

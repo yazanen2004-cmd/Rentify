@@ -1,0 +1,104 @@
+const multer = require('multer');
+const path = require('path');
+const crypto = require('crypto');
+const db = require('../config/db');
+
+// Configure multer storage — saves to /public/uploads/ with unique filenames
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, path.join(__dirname, '..', 'public', 'uploads'));
+  },
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname);
+    const name = crypto.randomBytes(16).toString('hex') + ext;
+    cb(null, name);
+  },
+});
+
+// File filter — only accept images
+const fileFilter = (req, file, cb) => {
+  const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+  if (allowed.includes(file.mimetype)) {
+    cb(null, true);
+  } else {
+    cb(new Error('Only JPEG, PNG, WebP, and AVIF images are allowed'), false);
+  }
+};
+
+const upload = multer({
+  storage,
+  fileFilter,
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB max per file
+});
+
+// @desc    Upload a single image
+// @route   POST /api/upload
+const uploadSingle = [
+  upload.single('image'),
+  (req, res) => {
+    if (!req.file) {
+      return res.status(400).json({ success: false, error: 'No image file provided' });
+    }
+    const url = `/uploads/${req.file.filename}`;
+    res.status(201).json({ success: true, data: { url, filename: req.file.filename } });
+  },
+];
+
+// @desc    Upload multiple images (up to 10)
+// @route   POST /api/upload/multiple
+const uploadMultiple = [
+  upload.array('images', 10),
+  (req, res) => {
+    if (!req.files || req.files.length === 0) {
+      return res.status(400).json({ success: false, error: 'No image files provided' });
+    }
+    const urls = req.files.map(f => ({
+      url: `/uploads/${f.filename}`,
+      filename: f.filename,
+    }));
+    res.status(201).json({ success: true, data: urls });
+  },
+];
+
+// @desc    Upload images for a specific property
+// @route   POST /api/upload/property/:propertyId
+const uploadPropertyImages = [
+  upload.array('images', 10),
+  async (req, res) => {
+    try {
+      const { propertyId } = req.params;
+      if (!req.files || req.files.length === 0) {
+        return res.status(400).json({ success: false, error: 'No image files provided' });
+      }
+
+      const results = [];
+      for (let i = 0; i < req.files.length; i++) {
+        const file = req.files[i];
+        const url = `/uploads/${file.filename}`;
+        const isPrimary = i === 0;
+
+        const result = await db.query(
+          `INSERT INTO property_images (property_id, image_url, is_primary, sort_order)
+           VALUES ($1, $2, $3, $4) RETURNING *`,
+          [propertyId, url, isPrimary, i]
+        );
+        results.push(result.rows[0]);
+
+        // Set the first image as the property's main image_url
+        if (isPrimary) {
+          await db.query(
+            'UPDATE properties SET image_url = $1 WHERE id = $2',
+            [url, propertyId]
+          );
+        }
+      }
+
+      res.status(201).json({ success: true, data: results });
+    } catch (err) {
+      console.error('Error uploading property images:', err);
+      res.status(500).json({ success: false, error: 'Server Error' });
+    }
+  },
+];
+
+module.exports = { uploadSingle, uploadMultiple, uploadPropertyImages };

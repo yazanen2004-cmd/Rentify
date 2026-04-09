@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Rentify Hosting - Calendar Management</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "error-container": "#ffdad6",
+              "on-error-container": "#93000a",
+              "inverse-primary": "#ffb2b6",
+              "surface-container-lowest": "#ffffff",
+              "on-tertiary-fixed-variant": "#454747",
+              "surface-dim": "#dcd9d9",
+              "on-error": "#ffffff",
+              "primary-fixed-dim": "#ffb2b6",
+              "on-tertiary": "#ffffff",
+              "secondary": "#5f5e5e",
+              "on-secondary-fixed-variant": "#474746",
+              "on-tertiary-fixed": "#1a1c1c",
+              "on-primary": "#ffffff",
+              "surface-bright": "#fcf9f8",
+              "on-tertiary-container": "#fdfcfc",
+              "surface-container-low": "#f6f3f2",
+              "secondary-fixed-dim": "#c8c6c5",
+              "on-surface": "#1b1c1c",
+              "surface-variant": "#e5e2e1",
+              "surface": "#fcf9f8",
+              "error": "#ba1a1a",
+              "surface-container-highest": "#e5e2e1",
+              "secondary-container": "#e2dfde",
+              "on-secondary-fixed": "#1b1c1c",
+              "on-secondary-container": "#636262",
+              "on-primary-fixed": "#40000d",
+              "on-primary-container": "#fffbff",
+              "tertiary-fixed": "#e2e2e2",
+              "on-background": "#1b1c1c",
+              "surface-tint": "#be0038",
+              "on-primary-fixed-variant": "#920029",
+              "on-surface-variant": "#5c3f41",
+              "background": "#fcf9f8",
+              "surface-container-high": "#eae7e7",
+              "primary-fixed": "#ffdada",
+              "tertiary": "#5b5c5c",
+              "inverse-surface": "#303030",
+              "secondary-fixed": "#e5e2e1",
+              "primary": "#ba0036",
+              "primary-container": "#e21e4a",
+              "on-secondary": "#ffffff",
+              "outline": "#906f70",
+              "inverse-on-surface": "#f3f0ef",
+              "surface-container": "#f0eded",
+              "outline-variant": "#e5bdbe",
+              "tertiary-fixed-dim": "#c6c6c6",
+              "tertiary-container": "#737575"
+            },
+            fontFamily: {
+              "headline": ["Plus Jakarta Sans"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+      .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+      }
+      .hide-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body selection:bg-primary-fixed">
+<!-- TopNavBar -->
+<nav class="w-full border-b border-zinc-100 sticky top-0 z-50 bg-[#fcf9f8] shadow-[0_2px_4px_rgba(0,0,0,0.04)] backdrop-blur-xl flex justify-between items-center px-6 md:px-12 h-20">
+<div class="flex items-center gap-8">
+<a href="/hosting" class="text-[#FF385C] text-2xl font-bold tracking-tighter font-headline">Rentify Hosting</a>
+<div class="hidden md:flex gap-6 items-center">
+<a class="text-zinc-500 hover:text-zinc-800 pb-4 pt-1 transition-colors font-headline font-semibold tracking-tight" href="/hosting">Overview</a>
+<a class="text-zinc-500 hover:text-zinc-800 pb-4 pt-1 transition-colors font-headline font-semibold tracking-tight" href="/hosting/add">Setup</a>
+<a class="text-zinc-900 border-b-2 border-zinc-900 pb-4 pt-1 font-headline font-semibold tracking-tight" href="/hosting/pricing">Calendar</a>
+<a class="text-zinc-500 hover:text-zinc-800 pb-4 pt-1 transition-colors font-headline font-semibold tracking-tight" href="/hosting/dashboard">Dashboard</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<a href="/" class="hidden lg:block text-sm font-semibold hover:bg-zinc-100 rounded-full px-4 py-2 transition-all">Switch to traveling</a>
+<div class="flex gap-2">
+<button class="p-2 hover:bg-zinc-100 rounded-full transition-all">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<a href="/login" class="flex items-center gap-2 p-1 border border-zinc-200 rounded-full hover:shadow-md transition-all">
+<span class="material-symbols-outlined ml-2">menu</span>
+<span class="material-symbols-outlined text-zinc-500" style="font-variation-settings: 'FILL' 1;">account_circle</span>
+</a>
+</div>
+</div>
+</nav>
+<main class="flex min-h-[calc(100vh-80px)]">
+<!-- SideNavBar (Desktop) -->
+<aside class="hidden lg:flex flex-col p-4 gap-2 h-full w-64 border-r border-zinc-100 bg-white font-['Inter'] text-sm">
+<div class="mb-6 px-2">
+<h2 class="font-headline font-bold text-lg text-on-background">Welcome back</h2>
+<p class="text-zinc-500 text-xs">Superhost status: Active</p>
+</div>
+<a class="flex items-center gap-3 px-4 py-3 text-zinc-500 hover:bg-zinc-50 transition-all" href="/hosting/dashboard">
+<span class="material-symbols-outlined">home</span> Today
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-zinc-500 hover:bg-zinc-50 transition-all" href="/contact">
+<span class="material-symbols-outlined">chat_bubble</span> Inbox
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-zinc-900 font-bold bg-zinc-50 rounded-lg" href="/hosting/pricing">
+<span class="material-symbols-outlined">calendar_today</span> Calendar
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-zinc-500 hover:bg-zinc-50 transition-all" href="/hosting/dashboard">
+<span class="material-symbols-outlined">analytics</span> Insights
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-zinc-500 hover:bg-zinc-50 transition-all" href="/hosting">
+<span class="material-symbols-outlined">menu</span> Menu
+            </a>
+</aside>
+<!-- Main Content Area: Editorial Layout -->
+<section class="flex-1 p-6 md:p-12 overflow-y-auto bg-surface">
+<div class="max-w-6xl mx-auto">
+<header class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div>
+<h1 class="text-5xl font-extrabold font-headline tracking-tighter text-on-surface mb-2">Availability</h1>
+<p class="text-secondary font-body">Manage your listing's schedule and nightly pricing.</p>
+</div>
+<button class="bg-primary text-on-primary px-8 py-4 rounded-xl font-semibold shadow-lg hover:scale-[1.02] transition-all active:scale-95 flex items-center gap-2">
+<span>Publish Changes</span>
+</button>
+</header>
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+<!-- Calendar Canvas -->
+<div class="xl:col-span-8">
+<div class="bg-surface-container-lowest rounded-xl p-8 shadow-[0_12px_40px_rgba(27,28,28,0.06)]">
+<div class="flex items-center justify-between mb-8">
+<h3 class="text-2xl font-bold font-headline">October 2023</h3>
+<div class="flex gap-2">
+<button class="p-2 hover:bg-surface-container-low rounded-full transition-colors">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<button class="p-2 hover:bg-surface-container-low rounded-full transition-colors">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</div>
+<div class="calendar-grid text-center text-xs font-bold text-secondary mb-4 uppercase tracking-widest">
+<div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+</div>
+<div class="calendar-grid gap-px bg-zinc-100 border border-zinc-100 rounded-lg overflow-hidden">
+<!-- Calendar Cells (Mock) -->
+<div class="bg-surface-container-low h-32 p-2 text-zinc-400 opacity-50">28</div>
+<div class="bg-surface-container-low h-32 p-2 text-zinc-400 opacity-50">29</div>
+<div class="bg-surface-container-low h-32 p-2 text-zinc-400 opacity-50">30</div>
+<div class="bg-surface-container-lowest h-32 p-3 relative group hover:bg-surface transition-colors cursor-pointer">
+<span class="font-semibold">1</span>
+<div class="absolute bottom-3 left-3 right-3 flex flex-col gap-1">
+<div class="h-1 w-full bg-primary rounded-full"></div>
+<span class="text-[10px] text-primary font-bold">$124</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest h-32 p-3 relative group hover:bg-surface transition-colors cursor-pointer">
+<span class="font-semibold">2</span>
+<div class="absolute bottom-3 left-3 right-3 flex flex-col gap-1">
+<div class="h-1 w-full bg-primary rounded-full"></div>
+<span class="text-[10px] text-primary font-bold">$124</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest h-32 p-3 relative group hover:bg-surface transition-colors cursor-pointer border-2 border-primary ring-4 ring-primary-fixed/30 rounded-md z-10">
+<span class="font-semibold">3</span>
+<div class="absolute bottom-3 left-3 right-3 flex flex-col gap-1">
+<div class="h-1 w-full bg-primary rounded-full"></div>
+<span class="text-[10px] text-primary font-bold">$124</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest h-32 p-3 relative group hover:bg-surface transition-colors cursor-pointer">
+<span class="font-semibold">4</span>
+<div class="absolute bottom-3 left-3 right-3 flex flex-col gap-1">
+<div class="h-1 w-full bg-primary rounded-full"></div>
+<span class="text-[10px] text-primary font-bold">$124</span>
+</div>
+</div>
+<!-- Second Row -->
+<div class="bg-surface-container-lowest h-32 p-3 relative group hover:bg-surface transition-colors cursor-pointer">
+<span class="font-semibold">5</span>
+<div class="absolute bottom-3 left-3 right-3 flex flex-col gap-1">
+<div class="h-1 w-full bg-primary rounded-full"></div>
+<span class="text-[10px] text-primary font-bold">$124</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest h-32 p-3 relative group hover:bg-surface transition-colors cursor-pointer">
+<span class="font-semibold">6</span>
+<div class="absolute bottom-3 left-3 right-3 flex flex-col gap-1">
+<div class="h-1 w-full bg-primary rounded-full"></div>
+<span class="text-[10px] text-primary font-bold">$145</span>
+</div>
+</div>
+<div class="bg-surface-container-low h-32 p-3 relative">
+<span class="font-semibold text-secondary italic">7</span>
+<div class="absolute inset-0 bg-zinc-100/50 flex items-center justify-center">
+<span class="material-symbols-outlined text-zinc-400">block</span>
+</div>
+</div>
+<div class="bg-surface-container-low h-32 p-3 relative">
+<span class="font-semibold text-secondary italic">8</span>
+<div class="absolute inset-0 bg-zinc-100/50 flex items-center justify-center">
+<span class="material-symbols-outlined text-zinc-400">block</span>
+</div>
+</div>
+<!-- Fill with more mock data -->
+<div class="bg-surface-container-lowest h-32 p-3 relative"><span class="font-semibold">9</span><div class="absolute bottom-3 left-3 right-3"><div class="h-1 w-full bg-primary rounded-full mb-1"></div><span class="text-[10px] text-primary font-bold">$124</span></div></div>
+<div class="bg-surface-container-lowest h-32 p-3 relative"><span class="font-semibold">10</span><div class="absolute bottom-3 left-3 right-3"><div class="h-1 w-full bg-primary rounded-full mb-1"></div><span class="text-[10px] text-primary font-bold">$124</span></div></div>
+<div class="bg-surface-container-lowest h-32 p-3 relative"><span class="font-semibold">11</span><div class="absolute bottom-3 left-3 right-3"><div class="h-1 w-full bg-primary rounded-full mb-1"></div><span class="text-[10px] text-primary font-bold">$124</span></div></div>
+<div class="bg-surface-container-lowest h-32 p-3 relative"><span class="font-semibold">12</span><div class="absolute bottom-3 left-3 right-3"><div class="h-1 w-full bg-primary rounded-full mb-1"></div><span class="text-[10px] text-primary font-bold">$124</span></div></div>
+<div class="bg-surface-container-lowest h-32 p-3 relative"><span class="font-semibold">13</span><div class="absolute bottom-3 left-3 right-3"><div class="h-1 w-full bg-primary rounded-full mb-1"></div><span class="text-[10px] text-primary font-bold">$160</span></div></div>
+<div class="bg-surface-container-lowest h-32 p-3 relative"><span class="font-semibold">14</span><div class="absolute bottom-3 left-3 right-3"><div class="h-1 w-full bg-primary rounded-full mb-1"></div><span class="text-[10px] text-primary font-bold">$160</span></div></div>
+<div class="bg-surface-container-lowest h-32 p-3 relative"><span class="font-semibold">15</span><div class="absolute bottom-3 left-3 right-3"><div class="h-1 w-full bg-primary rounded-full mb-1"></div><span class="text-[10px] text-primary font-bold">$124</span></div></div>
+<div class="bg-surface-container-lowest h-32 p-3 relative"><span class="font-semibold">16</span><div class="absolute bottom-3 left-3 right-3"><div class="h-1 w-full bg-primary rounded-full mb-1"></div><span class="text-[10px] text-primary font-bold">$124</span></div></div>
+<div class="bg-surface-container-lowest h-32 p-3 relative"><span class="font-semibold">17</span><div class="absolute bottom-3 left-3 right-3"><div class="h-1 w-full bg-primary rounded-full mb-1"></div><span class="text-[10px] text-primary font-bold">$124</span></div></div>
+<div class="bg-surface-container-lowest h-32 p-3 relative"><span class="font-semibold">18</span><div class="absolute bottom-3 left-3 right-3"><div class="h-1 w-full bg-primary rounded-full mb-1"></div><span class="text-[10px] text-primary font-bold">$124</span></div></div>
+<div class="bg-surface-container-lowest h-32 p-3 relative"><span class="font-semibold">19</span><div class="absolute bottom-3 left-3 right-3"><div class="h-1 w-full bg-primary rounded-full mb-1"></div><span class="text-[10px] text-primary font-bold">$124</span></div></div>
+<div class="bg-surface-container-lowest h-32 p-3 relative"><span class="font-semibold">20</span><div class="absolute bottom-3 left-3 right-3"><div class="h-1 w-full bg-primary rounded-full mb-1"></div><span class="text-[10px] text-primary font-bold">$145</span></div></div>
+<div class="bg-surface-container-lowest h-32 p-3 relative"><span class="font-semibold">21</span><div class="absolute bottom-3 left-3 right-3"><div class="h-1 w-full bg-primary rounded-full mb-1"></div><span class="text-[10px] text-primary font-bold">$145</span></div></div>
+</div>
+</div>
+</div>
+<!-- Sidebar Controls -->
+<div class="xl:col-span-4 space-y-6">
+<div class="bg-surface-container-high rounded-xl p-6">
+<h4 class="text-xl font-bold font-headline mb-4">Edit Selection</h4>
+<p class="text-sm text-secondary mb-6">Oct 3, 2023</p>
+<div class="space-y-6">
+<!-- Availability Toggle -->
+<div class="flex items-center justify-between">
+<div>
+<p class="font-bold text-on-surface">Available</p>
+<p class="text-xs text-secondary">Guests can book this date</p>
+</div>
+<div class="w-12 h-6 bg-primary rounded-full relative cursor-pointer">
+<div class="absolute right-1 top-1 w-4 h-4 bg-white rounded-full"></div>
+</div>
+</div>
+<!-- Rate Setting -->
+<div class="space-y-2">
+<label class="text-xs font-bold uppercase tracking-wider text-secondary">Nightly Rate</label>
+<div class="relative">
+<span class="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-lg">$</span>
+<input class="w-full bg-surface-container-lowest border-none rounded-lg py-4 pl-8 font-bold text-lg focus:ring-2 focus:ring-primary/20" type="text" value="124"/>
+</div>
+<p class="text-[10px] text-secondary">Average for similar listings: $118</p>
+</div>
+<!-- Quick Actions -->
+<div class="pt-4 space-y-3">
+<button class="w-full py-3 border border-zinc-300 rounded-lg text-sm font-semibold hover:bg-zinc-50 transition-colors">
+                                        Add internal note
+                                    </button>
+<button class="w-full py-3 border border-zinc-300 rounded-lg text-sm font-semibold hover:bg-zinc-50 transition-colors">
+                                        Set custom check-in
+                                    </button>
+</div>
+</div>
+</div>
+<!-- Listing Stats Bento Item -->
+<div class="bg-white rounded-xl p-6 border border-zinc-100 overflow-hidden relative group">
+<div class="relative z-10">
+<h4 class="text-lg font-bold font-headline mb-4">October Outlook</h4>
+<div class="flex items-center justify-between mb-2">
+<span class="text-sm text-secondary">Occupancy</span>
+<span class="text-sm font-bold">82%</span>
+</div>
+<div class="w-full h-2 bg-surface-container-low rounded-full mb-4">
+<div class="w-[82%] h-full bg-primary rounded-full"></div>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-sm text-secondary">Est. Earnings</span>
+<span class="text-lg font-bold text-primary">$3,420</span>
+</div>
+</div>
+<!-- Subtle Background Image -->
+<img alt="Modern architecture interior detail" class="absolute top-0 right-0 w-32 opacity-10 grayscale group-hover:scale-110 transition-transform duration-500" data-alt="close-up of a minimalist modern architectural detail with clean lines and soft lighting on concrete texture" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDUxVhdSEfh3IiO0466rsmY0pZ-3wW9snmiNne6ylDbhQDGdY5rcQ3c-6g0Pq90G4KVWOLvemEY3NMpzdcRF1LewLkBA56-nH5HjGSod5oG8nWroGxxQHaWjmXgMpl_3RojfrJuAkWbbLmM6VJsg7YjajmCrMC_K7lrYdHxPjVuM_Eu13o6erm2AobUu3uHjW7YcsVfKOtd6lES7dWVp2vS1EFA0TYLpn_q_gc-eutDFRF_C5Ke-cS1EZzhe2c0nGzKreCgZRGcYQ"/>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar (Mobile) -->
+<nav class="lg:hidden fixed bottom-0 left-0 right-0 flex justify-around py-3 z-50 bg-white/80 backdrop-blur-lg border-t border-zinc-200">
+<a class="flex flex-col items-center text-zinc-400" href="/hosting/dashboard">
+<span class="material-symbols-outlined">view_day</span>
+<span class="text-[10px] font-medium font-['Inter']">Today</span>
+</a>
+<a class="flex flex-col items-center text-zinc-400" href="/contact">
+<span class="material-symbols-outlined">mail</span>
+<span class="text-[10px] font-medium font-['Inter']">Inbox</span>
+</a>
+<a class="flex flex-col items-center text-[#FF385C]" href="/hosting/pricing">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">event</span>
+<span class="text-[10px] font-medium font-['Inter']">Calendar</span>
+</a>
+<a class="flex flex-col items-center text-zinc-400" href="/hosting">
+<span class="material-symbols-outlined">menu</span>
+<span class="text-[10px] font-medium font-['Inter']">Menu</span>
+</a>
+</nav>
+</body></html>

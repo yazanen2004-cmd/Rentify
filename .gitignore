@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+venv/
+
+# Build output
+.next/
+dist/
+__pycache__/
+*.pyc
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Sensitive data
+server/scripts/audit_data.json
+
+# Docker
+postgres_data/
+
+# Claude Code
+.claude/settings.local.json

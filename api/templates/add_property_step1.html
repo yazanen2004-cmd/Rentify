@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Hosting - Property Setup</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ba0036",
+                        "on-tertiary": "#ffffff",
+                        "primary-fixed": "#ffdada",
+                        "surface-container-highest": "#e5e2e1",
+                        "on-primary-fixed": "#40000d",
+                        "tertiary": "#5b5c5c",
+                        "secondary-fixed": "#e5e2e1",
+                        "surface": "#fcf9f8",
+                        "tertiary-fixed-dim": "#c6c6c6",
+                        "surface-variant": "#e5e2e1",
+                        "on-secondary": "#ffffff",
+                        "inverse-primary": "#ffb2b6",
+                        "on-primary-fixed-variant": "#920029",
+                        "inverse-surface": "#303030",
+                        "background": "#fcf9f8",
+                        "error": "#ba1a1a",
+                        "on-tertiary-fixed-variant": "#454747",
+                        "secondary": "#5f5e5e",
+                        "primary-fixed-dim": "#ffb2b6",
+                        "on-surface-variant": "#5c3f41",
+                        "surface-tint": "#be0038",
+                        "surface-container-lowest": "#ffffff",
+                        "outline-variant": "#e5bdbe",
+                        "on-secondary-fixed-variant": "#474746",
+                        "error-container": "#ffdad6",
+                        "surface-container-low": "#f6f3f2",
+                        "surface-dim": "#dcd9d9",
+                        "on-tertiary-container": "#fdfcfc",
+                        "tertiary-fixed": "#e2e2e2",
+                        "outline": "#906f70",
+                        "on-tertiary-fixed": "#1a1c1c",
+                        "on-secondary-container": "#636262",
+                        "surface-container-high": "#eae7e7",
+                        "primary-container": "#e21e4a",
+                        "on-background": "#1b1c1c",
+                        "on-surface": "#1b1c1c",
+                        "surface-container": "#f0eded",
+                        "on-primary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "on-primary-container": "#fffbff",
+                        "on-error-container": "#93000a",
+                        "secondary-fixed-dim": "#c8c6c5",
+                        "secondary-container": "#e2dfde",
+                        "on-secondary-fixed": "#1b1c1c",
+                        "surface-bright": "#fcf9f8",
+                        "tertiary-container": "#737575",
+                        "inverse-on-surface": "#f3f0ef"
+                    },
+                    fontFamily: {
+                        "headline": ["Plus Jakarta Sans"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-nav {
+            background: rgba(252, 249, 248, 0.8);
+            backdrop-filter: blur(20px);
+        }
+        .editorial-shadow {
+            box-shadow: 0 12px 40px rgba(27, 28, 28, 0.06);
+        }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface antialiased min-h-screen flex flex-col">
+<!-- Top Navigation (Shell Implementation) -->
+<header class="sticky top-0 z-50 flex justify-between items-center w-full px-6 md:px-12 h-20 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-xl border-b border-zinc-200/50">
+<a href="/hosting" class="text-[#FF385C] font-bold text-2xl tracking-tighter font-headline">Hosting</a>
+<div class="hidden md:flex items-center gap-8">
+<nav class="flex gap-6 items-center">
+<a class="font-headline font-semibold text-sm tracking-tight text-zinc-900 border-b-2 border-zinc-900 pb-1" href="/hosting/dashboard">Dashboard</a>
+<a class="font-headline font-semibold text-sm tracking-tight text-zinc-500 hover:text-zinc-800 transition-colors" href="/hosting/pricing">Calendar</a>
+<a class="font-headline font-semibold text-sm tracking-tight text-zinc-500 hover:text-zinc-800 transition-colors" href="/contact">Inbox</a>
+<a class="font-headline font-semibold text-sm tracking-tight text-zinc-500 hover:text-zinc-800 transition-colors" href="/hosting">Menu</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<a href="/" class="hidden md:block text-xs font-semibold px-4 py-2 rounded-full border border-outline/20 hover:bg-surface-container-low transition-colors">Switch to traveling</a>
+<span class="material-symbols-outlined text-on-surface cursor-pointer p-2 rounded-full hover:bg-surface-container-high transition-colors" data-icon="notifications">notifications</span>
+<div class="w-8 h-8 rounded-full overflow-hidden bg-surface-container-highest">
+<img alt="Host profile avatar" data-alt="minimalist avatar of a professional host with a friendly expression and stylish attire" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCpPpivKZBJ9qceM-ENcs4X8NMtjXaH5VRBDVG3Ibrig4KTFotiWj8CbfNvO0dNQnfay3qqZFYF7imY7WEIb3ZTyAzFKqwqyTN_ugct1UOZ69DlI7BlZTjcekvQRiE6bDROn8C9Ro7mCFnb3C-6dtDrVxtNSddxhSi-8FD2oiEUXL8qXFE1bHu7muyXianUC2_ziwthJw1cItFjnwO_2EvuBbnG2IG_nKli_Z_bM3kiKAdWKcaDYstPVXXSkpccOI0_09lnOC5Zxw"/>
+</div>
+</div>
+</header>
+<!-- Progress Indicator Section -->
+<div class="w-full bg-surface-container-low pt-4 px-6 md:px-12">
+<div class="max-w-7xl mx-auto">
+<div class="h-1.5 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary w-1/6 rounded-full"></div>
+</div>
+<div class="flex justify-between mt-2 text-[10px] font-bold uppercase tracking-widest text-secondary opacity-60">
+<span>Step 1: The Basics</span>
+<span>15% Complete</span>
+</div>
+</div>
+</div>
+<!-- Main Content: Property Selection Canvas -->
+<main class="flex-grow w-full max-w-7xl mx-auto px-6 md:px-12 py-12 md:py-20 mb-32">
+<div class="max-w-2xl">
+<h1 class="font-headline text-4xl md:text-5xl font-extrabold tracking-tight text-on-surface leading-tight mb-6">
+                Which of these best describes your place?
+            </h1>
+<p class="text-secondary text-lg mb-12 font-medium">
+                Select the category that most accurately captures the architecture and spirit of your hosting space.
+            </p>
+</div>
+<!-- Property Type Bento Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+<!-- House Card -->
+<button class="group relative flex flex-col text-left focus:outline-none">
+<div class="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-surface-container-highest editorial-shadow transition-transform duration-300 group-hover:scale-[1.02]">
+<img alt="House" class="h-full w-full object-cover" data-alt="Modern architectural house with clean lines and warm interior lighting seen through large glass windows at dusk" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA4az8VcUWD4J_p6mh5g236GXHMztA_mmM_r44NPcAaZWpqtXoBhMfLf2OBrj6mIqxRT6-qnMCletkyMJKBn_eBR6kLZHxCCCdn6rTue-dWrvrtXi16XHJ1MuCspUV6X8BH_pZItghubkKQWCtlQZC4WL6oVSw0tdZaihfiamq2_nKLhHWXY4ZFyiw9O0W5mXgvcT6pJJhqOnZfN2dYdEL7ST2FyvvowbLirldrMI_chd0vFm0Oy87LaMowphGhJzpg4_0Gm4FIPQ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60"></div>
+</div>
+<div class="mt-4 flex items-center justify-between">
+<div>
+<h3 class="font-headline font-bold text-xl text-on-surface">House</h3>
+<p class="text-sm text-secondary font-medium">Residential homes, estates</p>
+</div>
+<span class="material-symbols-outlined text-primary text-3xl opacity-0 group-hover:opacity-100 transition-opacity" data-icon="home">home</span>
+</div>
+<div class="absolute top-4 left-4 bg-white/90 backdrop-blur px-3 py-1.5 rounded-full flex items-center gap-2 shadow-sm">
+<span class="material-symbols-outlined text-sm" data-icon="house">house</span>
+<span class="text-[10px] font-bold tracking-wider uppercase">Residential</span>
+</div>
+</button>
+<!-- Apartment Card -->
+<button class="group relative flex flex-col text-left focus:outline-none">
+<div class="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-surface-container-highest editorial-shadow transition-transform duration-300 group-hover:scale-[1.02]">
+<img alt="Apartment" class="h-full w-full object-cover" data-alt="Sun-drenched urban apartment interior with minimalist furniture and hardwood floors near a large window" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAsb9Xa3aT76yyaxXdm45FRplAvFGf2aPKVLrflO-eVr54dvCYpt-KWMxuN5UlIWtvidzwf8gXh6zYZCqw0O7RccU5Ju3eR4EXuR4C4uRfIzbgIDrDl6A6KG9VrEpTKEiA3OSYsrE--FvXW4ugJgJNxsF2FtaBbOnWQPmYelUdZKSQYK2ZGZnWyvt4Xc2hMIYB4J-B9StmUTFe36hC57TTqshHpLOW60wCFZDeStCVKTX56W1CX40SEAuzl1-doIqp5mcyW8aQmDQ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60"></div>
+</div>
+<div class="mt-4 flex items-center justify-between">
+<div>
+<h3 class="font-headline font-bold text-xl text-on-surface">Apartment</h3>
+<p class="text-sm text-secondary font-medium">Flats, lofts, condominiums</p>
+</div>
+<span class="material-symbols-outlined text-primary text-3xl opacity-0 group-hover:opacity-100 transition-opacity" data-icon="apartment">apartment</span>
+</div>
+<div class="absolute top-4 left-4 bg-white/90 backdrop-blur px-3 py-1.5 rounded-full flex items-center gap-2 shadow-sm">
+<span class="material-symbols-outlined text-sm" data-icon="location_city">location_city</span>
+<span class="text-[10px] font-bold tracking-wider uppercase">Urban</span>
+</div>
+</button>
+<!-- Guesthouse Card -->
+<button class="group relative flex flex-col text-left focus:outline-none">
+<div class="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-surface-container-highest editorial-shadow border-2 border-primary transition-transform duration-300 group-hover:scale-[1.02]">
+<img alt="Guesthouse" class="h-full w-full object-cover" data-alt="Cozy detached garden cottage with climbing vines and a welcoming wooden front door in a lush setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBRKI7w7Xv5KPCnIsUC-8jJtbraW3SxhttkaRvY18W21HR8aLMpWQrLpeaZpbt7hhujjgeYL-E4eXa_BXWcVnB71mBew_xFQGQ563zIOh25mB-1wwKzVM658cDImsXWpjx95XKMrZdaJ6Gn4q73UqAs7sQ1_-2Wx8fp8FYR0cUJyGjgCzpVct76ZUeaDVnsLcl-LdGaqOEqK6DZLGb6Gqj2UsyvOf2k4vnDhV5bMEqbl7VvOrwWIQi01d7sQ8abJNAKUibAth55lg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60"></div>
+<div class="absolute top-4 right-4 bg-primary text-white rounded-full p-1.5 flex items-center justify-center">
+<span class="material-symbols-outlined text-sm" data-icon="check" data-weight="fill">check</span>
+</div>
+</div>
+<div class="mt-4 flex items-center justify-between">
+<div>
+<h3 class="font-headline font-bold text-xl text-on-surface">Guesthouse</h3>
+<p class="text-sm text-secondary font-medium">Detached suites, tiny homes</p>
+</div>
+<span class="material-symbols-outlined text-primary text-3xl" data-icon="bungalow">bungalow</span>
+</div>
+</button>
+<!-- Boutique Hotel Card -->
+<button class="group relative flex flex-col text-left focus:outline-none">
+<div class="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-surface-container-highest editorial-shadow transition-transform duration-300 group-hover:scale-[1.02]">
+<img alt="Boutique Hotel" class="h-full w-full object-cover" data-alt="Elegant luxury hotel lobby with velvet furniture and marble floors in a historic European building" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDATvSGiKr20tt375oZQCDgha0KTTzu6Co7RqMiPBnPd5dVeDPIUnz32zyNsNDKNel7hDxZA8sdHtEBcF1gSkZAdM5VruFyriUtKU6KNlIYUD1834Gip7oU0y2aP1e20zw4FRMsFQO6owYWfCa7CXxpDoBHoeNvu7IRjPOX9Unb9QUy6qzvc9VaZgJiE8XFpgtmBxb_lpzrrrKuQU3W4ZDCPZNoGzyRdKcvBQ6UbQBNEMosg6lFMumr3F4DeDceNLXM_cvZoQfYXQ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60"></div>
+</div>
+<div class="mt-4 flex items-center justify-between">
+<div>
+<h3 class="font-headline font-bold text-xl text-on-surface">Boutique Hotel</h3>
+<p class="text-sm text-secondary font-medium">Unique commercial hospitality</p>
+</div>
+<span class="material-symbols-outlined text-primary text-3xl opacity-0 group-hover:opacity-100 transition-opacity" data-icon="hotel">hotel</span>
+</div>
+</button>
+<!-- Cabin Card -->
+<button class="group relative flex flex-col text-left focus:outline-none">
+<div class="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-surface-container-highest editorial-shadow transition-transform duration-300 group-hover:scale-[1.02]">
+<img alt="Cabin" class="h-full w-full object-cover" data-alt="Rustic wooden A-frame cabin surrounded by tall pine trees in a misty mountain forest" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCn5NT7f4Wwl52PtWM-2hbploWe4NX7iHZ3qsua55UTNUPH1M54Wud31mi3NphzQyIbe1GDj06exPVMLyQ1CZnwGKv1bllwoGh1uakUu2W01g8H26VsXZ2vCtfv-yE7F0KVai2s2On5RXsa3SarCZ6K0o4cQPL7mIeVdjdClpAeLv-Htlof_OD-qj_L6SW7KkByYhb4VTbLLvKe9tQf1vcBflqyJ6gB9tevtvMQaBf1Ypgg1welKv5ZjMgn9ujmuK87pA1470bHWg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60"></div>
+</div>
+<div class="mt-4 flex items-center justify-between">
+<div>
+<h3 class="font-headline font-bold text-xl text-on-surface">Cabin</h3>
+<p class="text-sm text-secondary font-medium">Rustic retreats, forest lodges</p>
+</div>
+<span class="material-symbols-outlined text-primary text-3xl opacity-0 group-hover:opacity-100 transition-opacity" data-icon="cabin">cabin</span>
+</div>
+</button>
+<!-- Unique Space Card -->
+<button class="group relative flex flex-col text-left focus:outline-none">
+<div class="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-surface-container-highest editorial-shadow transition-transform duration-300 group-hover:scale-[1.02]">
+<img alt="Unique Space" class="h-full w-full object-cover" data-alt="Spectacular glass dome glamping tent under a starry night sky in an arctic landscape" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDQ06iAVNR-Nfv1ZxVY4nDQkOmIk2iOevPyKA4QBLXgVNGu4Jbgs2H3Xk0olBqUu0QuoKj9iOm6Yi5Xih1jrWzBjKnoFk3uwcWtb3UUJj7U8UaWFMFytX8xFUO4M0WdIBy74BbVD9WTRhOgQ0n4DnndXGLDrLjySFnUX9UYuKK5voacBYB8Y47mm8_njYDJgJL19L97P2RoiLPPByl95msEDEq_mZ6nC5_buCBBHQei8yEX1xoSrgBdUQE_eGvJ4zv2TFhu7cSu7Q"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60"></div>
+</div>
+<div class="mt-4 flex items-center justify-between">
+<div>
+<h3 class="font-headline font-bold text-xl text-on-surface">Unique Space</h3>
+<p class="text-sm text-secondary font-medium">Domes, barns, boats, castles</p>
+</div>
+<span class="material-symbols-outlined text-primary text-3xl opacity-0 group-hover:opacity-100 transition-opacity" data-icon="auto_awesome">auto_awesome</span>
+</div>
+</button>
+</div>
+</main>
+<!-- Sticky Bottom Bar (Shell Action) -->
+<footer class="fixed bottom-0 left-0 w-full z-50 h-24 bg-white/95 backdrop-blur-2xl border-t border-surface-container-highest flex items-center">
+<div class="w-full max-w-7xl mx-auto px-6 md:px-12 flex justify-between items-center">
+<a href="/hosting/add" class="px-6 py-3 font-headline font-bold text-on-surface hover:bg-surface-container-low rounded-xl transition-all">
+                Back
+            </a>
+<div class="flex items-center gap-6">
+<span class="hidden md:block text-xs font-bold text-secondary tracking-widest uppercase">Select 1 more category</span>
+<button class="bg-primary text-on-primary px-10 py-3.5 rounded-xl font-headline font-bold shadow-lg shadow-primary/20 hover:scale-[1.02] transition-all active:scale-95">
+                    Next
+                </button>
+</div>
+</div>
+</footer>
+<!-- Mobile Bottom NavBar (Shell Implementation) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-safe pt-3 backdrop-blur-2xl bg-white/90 rounded-t-3xl shadow-[0_-4px_20px_rgba(0,0,0,0.05)] border-t border-zinc-100">
+<a class="flex flex-col items-center justify-center text-[#FF385C]" href="/hosting/dashboard">
+<span class="material-symbols-outlined" data-icon="dashboard" data-weight="fill">dashboard</span>
+<span class="font-['Inter'] text-[10px] font-medium mt-1">Dashboard</span>
+</a>
+<a class="flex flex-col items-center justify-center text-zinc-400" href="/hosting/pricing">
+<span class="material-symbols-outlined" data-icon="calendar_month">calendar_month</span>
+<span class="font-['Inter'] text-[10px] font-medium mt-1">Calendar</span>
+</a>
+<a class="flex flex-col items-center justify-center text-zinc-400" href="/contact">
+<span class="material-symbols-outlined" data-icon="mail">mail</span>
+<span class="font-['Inter'] text-[10px] font-medium mt-1">Inbox</span>
+</a>
+<a class="flex flex-col items-center justify-center text-zinc-400" href="/hosting">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+<span class="font-['Inter'] text-[10px] font-medium mt-1">Menu</span>
+</a>
+</nav>
+</body></html>

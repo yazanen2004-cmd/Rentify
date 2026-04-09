@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-surface-variant": "#5c3f41",
+              "on-primary": "#ffffff",
+              "surface-tint": "#be0038",
+              "on-secondary-container": "#636262",
+              "on-tertiary": "#ffffff",
+              "on-primary-fixed": "#40000d",
+              "tertiary-fixed-dim": "#c6c6c6",
+              "surface-bright": "#fcf9f8",
+              "on-primary-fixed-variant": "#920029",
+              "tertiary": "#5b5c5c",
+              "primary": "#ba0036",
+              "surface-dim": "#dcd9d9",
+              "on-tertiary-container": "#fdfcfc",
+              "tertiary-fixed": "#e2e2e2",
+              "surface-container": "#f0eded",
+              "secondary": "#5f5e5e",
+              "on-error-container": "#93000a",
+              "error": "#ba1a1a",
+              "tertiary-container": "#737575",
+              "surface": "#fcf9f8",
+              "background": "#fcf9f8",
+              "surface-container-low": "#f6f3f2",
+              "on-secondary": "#ffffff",
+              "primary-container": "#e21e4a",
+              "inverse-primary": "#ffb2b6",
+              "outline-variant": "#e5bdbe",
+              "surface-variant": "#e5e2e1",
+              "secondary-fixed": "#e5e2e1",
+              "primary-fixed": "#ffdada",
+              "on-error": "#ffffff",
+              "error-container": "#ffdad6",
+              "surface-container-highest": "#e5e2e1",
+              "on-tertiary-fixed-variant": "#454747",
+              "on-tertiary-fixed": "#1a1c1c",
+              "on-surface": "#1b1c1c",
+              "surface-container-high": "#eae7e7",
+              "inverse-surface": "#303030",
+              "on-secondary-fixed": "#1b1c1c",
+              "on-secondary-fixed-variant": "#474746",
+              "primary-fixed-dim": "#ffb2b6",
+              "outline": "#906f70",
+              "on-primary-container": "#fffbff",
+              "secondary-fixed-dim": "#c8c6c5",
+              "surface-container-lowest": "#ffffff",
+              "secondary-container": "#e2dfde",
+              "on-background": "#1b1c1c",
+              "inverse-on-surface": "#f3f0ef"
+            },
+            fontFamily: {
+              "headline": ["Plus Jakarta Sans"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .glass-nav {
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface">
+<!-- Top Navigation Bar -->
+<header class="bg-[#fcf9f8] dark:bg-zinc-950/80 backdrop-blur-xl sticky top-0 z-50 w-full border-b-[0.5px] border-zinc-200/50 dark:border-zinc-800/50 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
+<div class="max-w-[2520px] mx-auto xl:px-20 md:px-10 sm:px-2 px-4 flex justify-between items-center h-20">
+<!-- Logo -->
+<div class="flex-1 flex items-center">
+<a href="/" class="text-[#FF385C] text-2xl font-bold tracking-tighter font-headline flex items-center gap-1">
+<span class="material-symbols-outlined text-3xl" data-weight="fill" style="font-variation-settings: 'FILL' 1;">bedtime</span>
+<span class="hidden lg:inline">Rentify</span>
+</a>
+</div>
+<!-- Search Bar (Large Integrated) -->
+<div class="hidden md:flex flex-none items-center">
+<div class="flex items-center border border-surface-variant rounded-full py-2 pl-6 pr-2 shadow-sm hover:shadow-md transition-shadow cursor-pointer bg-surface-container-lowest">
+<button class="font-headline font-semibold text-sm px-4 border-r border-surface-variant">Stays</button>
+<button class="font-headline font-semibold text-sm px-4 border-r border-surface-variant">Experiences</button>
+<button class="font-headline font-normal text-sm px-4 text-secondary">Online Experiences</button>
+<div class="bg-primary p-2.5 rounded-full flex items-center justify-center ml-2">
+<span class="material-symbols-outlined text-on-primary text-lg">search</span>
+</div>
+</div>
+</div>
+<!-- Trailing Actions -->
+<div class="flex-1 flex items-center justify-end gap-3">
+<div class="hidden md:block">
+<a href="/hosting" class="text-sm font-headline font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-900 rounded-full py-3 px-4 transition-all block">
+                        Rentify your home
+                    </a>
+</div>
+<button class="hover:bg-zinc-100 dark:hover:bg-zinc-900 rounded-full p-2 transition-all">
+<span class="material-symbols-outlined text-xl">language</span>
+</button>
+<a href="/login" class="flex items-center gap-2 border border-surface-variant rounded-full p-2 hover:shadow-md transition-shadow cursor-pointer bg-surface-container-lowest ml-2">
+<span class="material-symbols-outlined ml-1">menu</span>
+<div class="w-8 h-8 rounded-full bg-secondary overflow-hidden">
+<img alt="User profile menu with notifications" class="w-full h-full object-cover" data-alt="Professional headshot of a friendly man with a subtle smile in a neutral studio setting, high-end editorial lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAatsHaDWa2HQJs323TbDktCI501jRbSterpoZ_f-LqOOAXX9-2Xk_ZYHvimNtL8q9MO6M7I7N209z9--JBN4QQt-BHO03MTNsYipFkdwub6JAB_YLEPJmsCCLp34nqkSdDD7CDAkUbTd7LI3ajc8kkgWSJ6GqKmS2SEOqu0YNyiGb61JOUMmCoD__c_NzcmFjGoSHhIbNFugdNBL05VubHoK9zZDm2kGDkvUnQO5I4oZjDioPLXUYDSU9WG42fvLo0cQsbdHRcsQ"/>
+</div>
+</a>
+</div>
+</div>
+</header>
+<!-- Categories Sub-Nav -->
+<nav class="sticky top-20 z-40 bg-surface border-b-[0.5px] border-zinc-200/50">
+<div class="max-w-[2520px] mx-auto xl:px-20 md:px-10 px-4 flex items-center h-24">
+<div class="flex items-center gap-8 overflow-x-auto hide-scrollbar flex-1 py-4">
+<!-- Amazing Pools -->
+<div class="flex flex-col items-center gap-2 min-w-max cursor-pointer border-b-2 border-on-surface pb-2 group">
+<span class="material-symbols-outlined text-on-surface opacity-100">pool</span>
+<span class="text-xs font-headline font-semibold text-on-surface">Amazing Pools</span>
+</div>
+<!-- Castles -->
+<div class="flex flex-col items-center gap-2 min-w-max cursor-pointer opacity-60 hover:opacity-100 transition-opacity pb-2">
+<span class="material-symbols-outlined">fort</span>
+<span class="text-xs font-headline font-semibold">Castles</span>
+</div>
+<!-- Tiny Homes -->
+<div class="flex flex-col items-center gap-2 min-w-max cursor-pointer opacity-60 hover:opacity-100 transition-opacity pb-2">
+<span class="material-symbols-outlined">bungalow</span>
+<span class="text-xs font-headline font-semibold">Tiny Homes</span>
+</div>
+<!-- Cabins -->
+<div class="flex flex-col items-center gap-2 min-w-max cursor-pointer opacity-60 hover:opacity-100 transition-opacity pb-2">
+<span class="material-symbols-outlined">cabin</span>
+<span class="text-xs font-headline font-semibold">Cabins</span>
+</div>
+<!-- Lakefront -->
+<div class="flex flex-col items-center gap-2 min-w-max cursor-pointer opacity-60 hover:opacity-100 transition-opacity pb-2">
+<span class="material-symbols-outlined">houseboat</span>
+<span class="text-xs font-headline font-semibold">Lakefront</span>
+</div>
+<!-- Arctic -->
+<div class="flex flex-col items-center gap-2 min-w-max cursor-pointer opacity-60 hover:opacity-100 transition-opacity pb-2">
+<span class="material-symbols-outlined">ac_unit</span>
+<span class="text-xs font-headline font-semibold">Arctic</span>
+</div>
+<!-- Design -->
+<div class="flex flex-col items-center gap-2 min-w-max cursor-pointer opacity-60 hover:opacity-100 transition-opacity pb-2">
+<span class="material-symbols-outlined">architecture</span>
+<span class="text-xs font-headline font-semibold">Design</span>
+</div>
+<!-- Islands -->
+<div class="flex flex-col items-center gap-2 min-w-max cursor-pointer opacity-60 hover:opacity-100 transition-opacity pb-2">
+<span class="material-symbols-outlined">flight_land</span>
+<span class="text-xs font-headline font-semibold">Islands</span>
+</div>
+<!-- Desert -->
+<div class="flex flex-col items-center gap-2 min-w-max cursor-pointer opacity-60 hover:opacity-100 transition-opacity pb-2">
+<span class="material-symbols-outlined">cannabis</span>
+<span class="text-xs font-headline font-semibold">Desert</span>
+</div>
+<!-- Farms -->
+<div class="flex flex-col items-center gap-2 min-w-max cursor-pointer opacity-60 hover:opacity-100 transition-opacity pb-2">
+<span class="material-symbols-outlined">agriculture</span>
+<span class="text-xs font-headline font-semibold">Farms</span>
+</div>
+<!-- Caves -->
+<div class="flex flex-col items-center gap-2 min-w-max cursor-pointer opacity-60 hover:opacity-100 transition-opacity pb-2">
+<span class="material-symbols-outlined">mountain_flag</span>
+<span class="text-xs font-headline font-semibold">Caves</span>
+</div>
+</div>
+<!-- Filters Toggle -->
+<div class="hidden md:flex items-center gap-3 ml-4">
+<button class="flex items-center gap-2 border border-surface-variant rounded-xl px-4 py-3 hover:bg-zinc-50 transition-colors">
+<span class="material-symbols-outlined text-lg">tune</span>
+<span class="text-xs font-headline font-semibold">Filters</span>
+</button>
+</div>
+</div>
+</nav>
+<!-- Main Listing Grid -->
+<main class="max-w-[2520px] mx-auto xl:px-20 md:px-10 px-4 py-8">
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-x-6 gap-y-10">
+<!-- Card 1 -->
+<div class="flex flex-col gap-3 group cursor-pointer">
+<div class="aspect-square w-full relative overflow-hidden rounded-xl">
+<img alt="Luxury Villa" class="object-cover h-full w-full group-hover:scale-105 transition duration-300" data-alt="Modern minimalist luxury villa with a massive infinity pool overlooking the Mediterranean sea at twilight with warm interior lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDxZ85RPmKJxIRCu8HUR6wlMF95JhlgWvFJPyK4CLfEEZxea0-Gh0-Lk4tWoI4jRGszyIgyymUuai4Z7ZKoGjFXuKw5ONLiEWZjYdDxI69d7TXd9QqcAsmCBEGoDJaGHCBMXhkMF9mY9kwFYpRfIBRfokPRRgY8VKSef77zsPCfE5jk3h7u4tCZ5P25aQZ0gTZTLAZNaUrAy4HozO9x7dclZPgSAbp6qHGQMXYqhn07r1M_gvVt5Jvp0S_RjWM_O0V5Uj0Soymr6g"/>
+<button class="absolute top-3 right-3">
+<span class="material-symbols-outlined text-white/90 drop-shadow-md">favorite</span>
+</button>
+</div>
+<div class="flex justify-between items-start">
+<div class="flex flex-col">
+<h3 class="font-headline font-bold text-base leading-tight">Mykonos, Greece</h3>
+<p class="text-secondary font-body text-sm">3,450 kilometers away</p>
+<p class="text-secondary font-body text-sm">Oct 22 - 27</p>
+<div class="mt-2">
+<span class="font-headline font-bold text-sm">€842</span>
+<span class="font-body text-sm font-normal"> night</span>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-body text-sm font-normal">4.92</span>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="flex flex-col gap-3 group cursor-pointer">
+<div class="aspect-square w-full relative overflow-hidden rounded-xl">
+<img alt="Cliffside Mansion" class="object-cover h-full w-full group-hover:scale-105 transition duration-300" data-alt="A sprawling cliffside mansion with brutalist architecture and private glass elevator during a foggy morning in Switzerland" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAB8D-LueR1jYzZ2hXxSF1VtJFMUHyg7UFTh8XM4om47y21faS8GHeygqz9OBIvyh9KTetQ-3FUBCBJ2a-m7jeqctHuN1dSKB2X6IOJHsUrLWATlHQjZmTLUhPrjYxAyMXSPXAqBftRxvwZc52xKhsomCoLuh94dwceVFJVVjAw5qe3ZtBdslUXTy5iOOrtuoKnIVpgZQFz2Z_j8j7NfZH5YZddeb2XvrVMNDWUPCHcIuSSJwHRrpRebAVIX1wLlLFIGrgCBa7oZw"/>
+<button class="absolute top-3 right-3">
+<span class="material-symbols-outlined text-white/90 drop-shadow-md">favorite</span>
+</button>
+</div>
+<div class="flex justify-between items-start">
+<div class="flex flex-col">
+<h3 class="font-headline font-bold text-base leading-tight">Lauterbrunnen, Switzerland</h3>
+<p class="text-secondary font-body text-sm">820 kilometers away</p>
+<p class="text-secondary font-body text-sm">Nov 12 - 17</p>
+<div class="mt-2">
+<span class="font-headline font-bold text-sm">€1,205</span>
+<span class="font-body text-sm font-normal"> night</span>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-body text-sm font-normal">4.98</span>
+</div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="flex flex-col gap-3 group cursor-pointer">
+<div class="aspect-square w-full relative overflow-hidden rounded-xl">
+<img alt="A-Frame Cabin" class="object-cover h-full w-full group-hover:scale-105 transition duration-300" data-alt="Modern black A-frame cabin in a snowy pine forest with glowing floor-to-ceiling windows and outdoor fire pit" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAzC9DeJrDU35RM_a20adT2-5orZbnwqsdO6ZeTdzFMiZ7jE4ixNeU1GRSPqFmp-zSjrOMbNoUS35gFSzCj4mmjDMnyTj5_qHkmj-WW6nIYJr-Ai8D7OTVWNH49WjWdIehdPlF58zo9_QsXy9das0mEIOHevZm9Vi0hPKV9fwENVdd6nLJXbn3dvAiqTclj8e6fRBSkYlBqcCiLZfdxf5Cxf45MbsmVB5LDSD3JaQ3TXAxqXZ-yWn16NGtBVdA58SW47zpEWoYF9A"/>
+<button class="absolute top-3 right-3">
+<span class="material-symbols-outlined text-white/90 drop-shadow-md">favorite</span>
+</button>
+</div>
+<div class="flex justify-between items-start">
+<div class="flex flex-col">
+<h3 class="font-headline font-bold text-base leading-tight">Lapland, Finland</h3>
+<p class="text-secondary font-body text-sm">2,100 kilometers away</p>
+<p class="text-secondary font-body text-sm">Dec 5 - 10</p>
+<div class="mt-2">
+<span class="font-headline font-bold text-sm">€450</span>
+<span class="font-body text-sm font-normal"> night</span>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-body text-sm font-normal">4.89</span>
+</div>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="flex flex-col gap-3 group cursor-pointer">
+<div class="aspect-square w-full relative overflow-hidden rounded-xl">
+<img alt="Bali Resort" class="object-cover h-full w-full group-hover:scale-105 transition duration-300" data-alt="Luxury bamboo house nestled in lush Balinese jungle greenery with private tiered plunge pool and hanging daybeds" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCE6HXJJ_RnEtZmsBrx7RUj4pQ-9kxiHCHHmtb5zteDu05zOTMx4fjDKXQPPlE21zNIX5fRFEaq-wW_9DgoiywqEU-LL0OyOq9bYiWTHK2m5z_Vh5OPZjp6Ii0IIPTeZH80TbZeSOyjiW7TJJIbezzDCkviPdPZFLN2O8vqWuzxklAISt4JaG2ixKQEAZQG2S-h42NPEhxSxaari0ULoXn3wJ6ORZLZQeK3G9VFMKniVv8xsoU1qCzD4dlf_GoCwK_DAwdV-GMh1w"/>
+<button class="absolute top-3 right-3">
+<span class="material-symbols-outlined text-white/90 drop-shadow-md">favorite</span>
+</button>
+</div>
+<div class="flex justify-between items-start">
+<div class="flex flex-col">
+<h3 class="font-headline font-bold text-base leading-tight">Bali, Indonesia</h3>
+<p class="text-secondary font-body text-sm">11,230 kilometers away</p>
+<p class="text-secondary font-body text-sm">Feb 14 - 21</p>
+<div class="mt-2">
+<span class="font-headline font-bold text-sm">€325</span>
+<span class="font-body text-sm font-normal"> night</span>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-body text-sm font-normal">5.0</span>
+</div>
+</div>
+</div>
+<!-- Card 5 -->
+<div class="flex flex-col gap-3 group cursor-pointer">
+<div class="aspect-square w-full relative overflow-hidden rounded-xl">
+<img alt="Treehouse" class="object-cover h-full w-full group-hover:scale-105 transition duration-300" data-alt="Futuristic glass treehouse suspended high in a redwood forest with 360-degree views of the canopy" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBB7NKTguafkfnesuK3NaFShKTetGCVKCdQTTd1SQFE4Yn3goIKFz61rZeBHa5yPD64vwrySoq2QAwp-vMpxa0wXCfqGdECcVL0ykh3ZXKSgYQcH9qPdt4d4CJKfmTHzxq_SlLLtaoNNGWXaGQhbz6vpP7Mh5ikLhxU4dMjQpPzQ72Xy2tJiN6wiKJeUiBf9lyP4UHAjTQpmVDzNa8KlM7_mTL72xyVJtXSsAUxbFGABouoBjtAcfZj_5Dwfv84_C4pjXt9AELlRA"/>
+<button class="absolute top-3 right-3">
+<span class="material-symbols-outlined text-white/90 drop-shadow-md">favorite</span>
+</button>
+</div>
+<div class="flex justify-between items-start">
+<div class="flex flex-col">
+<h3 class="font-headline font-bold text-base leading-tight">Oregon, United States</h3>
+<p class="text-secondary font-body text-sm">8,940 kilometers away</p>
+<p class="text-secondary font-body text-sm">Jan 10 - 15</p>
+<div class="mt-2">
+<span class="font-headline font-bold text-sm">€580</span>
+<span class="font-body text-sm font-normal"> night</span>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-body text-sm font-normal">4.95</span>
+</div>
+</div>
+</div>
+<!-- Card 6 -->
+<div class="flex flex-col gap-3 group cursor-pointer">
+<div class="aspect-square w-full relative overflow-hidden rounded-xl">
+<img alt="Castle Stay" class="object-cover h-full w-full group-hover:scale-105 transition duration-300" data-alt="Renaissance style French chateau surrounded by manicured rose gardens and a calm water moat during golden hour" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCg8fsGb6YxztTIVbxlf71R2j4zvAbkIPvnEIIk7lCuNqRJzw7DU1a8XBdd678xzkjHn6kFmJ52yw2rZvp1c1AMcxw6U-IVpWUAA598lz04HoIVul6s6vWS9IGNJlQLFAg3GZbLgAESdkSED72_TCnHrBj8KP9ldK9OCSCFMtY5t6J4xneLRRk9HA1oQHEF-LTZeVpprEU1XJWQBhGLx72uPCZ-W_pPPGBx55aZFh_ODdzQ1IimN7mtWpIGbCK0vuU9zM5Y_o7BHA"/>
+<button class="absolute top-3 right-3">
+<span class="material-symbols-outlined text-white/90 drop-shadow-md">favorite</span>
+</button>
+</div>
+<div class="flex justify-between items-start">
+<div class="flex flex-col">
+<h3 class="font-headline font-bold text-base leading-tight">Loire Valley, France</h3>
+<p class="text-secondary font-body text-sm">620 kilometers away</p>
+<p class="text-secondary font-body text-sm">Sep 18 - 23</p>
+<div class="mt-2">
+<span class="font-headline font-bold text-sm">€2,400</span>
+<span class="font-body text-sm font-normal"> night</span>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-body text-sm font-normal">4.99</span>
+</div>
+</div>
+</div>
+<!-- Card 7 -->
+<div class="flex flex-col gap-3 group cursor-pointer">
+<div class="aspect-square w-full relative overflow-hidden rounded-xl">
+<img alt="Lakehouse" class="object-cover h-full w-full group-hover:scale-105 transition duration-300" data-alt="Ultra-modern glass lakehouse on Lake Como with a private speed boat docked and the Alps in the background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDinyumfXAeO1ovrf2TcRqZceRNFhTEuoqdRITnHlj40ZGz42nV6GuVkUbqHGIsQPVx6A9wA9nlYcb4GSYPBn-drXxYiPyqLfRHcCux9kgv3f5uiCxgl7KsG70Mu4R2Io7t8Mg2Awe-Qo8p8g2t_Xopq6vzMHl5aTywrUady3KnYSA-4OHQslZiKI4S5f4HztA0TqfknMuWza-oT1HKoLmJ0Lq6DDMUa0aqXAG2wMaVAfQTxR4jMcax0alC5igP-Fi6GPbDRXq4Xg"/>
+<button class="absolute top-3 right-3">
+<span class="material-symbols-outlined text-white/90 drop-shadow-md">favorite</span>
+</button>
+</div>
+<div class="flex justify-between items-start">
+<div class="flex flex-col">
+<h3 class="font-headline font-bold text-base leading-tight">Lake Como, Italy</h3>
+<p class="text-secondary font-body text-sm">740 kilometers away</p>
+<p class="text-secondary font-body text-sm">Oct 1 - 6</p>
+<div class="mt-2">
+<span class="font-headline font-bold text-sm">€1,560</span>
+<span class="font-body text-sm font-normal"> night</span>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-body text-sm font-normal">4.97</span>
+</div>
+</div>
+</div>
+<!-- Card 8 -->
+<div class="flex flex-col gap-3 group cursor-pointer">
+<div class="aspect-square w-full relative overflow-hidden rounded-xl">
+<img alt="Modern Loft" class="object-cover h-full w-full group-hover:scale-105 transition duration-300" data-alt="Spacious industrial loft apartment in Tokyo with floor-to-ceiling city views and designer mid-century furniture" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB-P-9lC-AbEtvj8BgsrS7qkBr33cmGWORSUN85g1A3dxwBkhw3wUdLfvm8U-o-Lg_FhdqaIC3Qdw2l4ZwXQ0bY1MQJJWGvnUjjXDe5c3Z4n4H8G95CRfJTD4mGsArzr22xZx_E5fV3b0cS1zuVbkyoBdEG4MVxE7Fh_q_KmFp3mWcsX07m18C-LiNDQ2FGX6veo_OX9nBvPY6szWNWwRVrX3VdfsgKOnnZzB3T53UY36s2fJMJ5YfK1wOp64VBtccAelWy7TaKJw"/>
+<button class="absolute top-3 right-3">
+<span class="material-symbols-outlined text-white/90 drop-shadow-md">favorite</span>
+</button>
+</div>
+<div class="flex justify-between items-start">
+<div class="flex flex-col">
+<h3 class="font-headline font-bold text-base leading-tight">Tokyo, Japan</h3>
+<p class="text-secondary font-body text-sm">9,470 kilometers away</p>
+<p class="text-secondary font-body text-sm">Nov 2 - 7</p>
+<div class="mt-2">
+<span class="font-headline font-bold text-sm">€280</span>
+<span class="font-body text-sm font-normal"> night</span>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-body text-sm font-normal">4.85</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Floating Show Map Button -->
+<div class="fixed bottom-32 left-1/2 -translate-x-1/2 z-40">
+<a href="/search/map" class="bg-zinc-900 text-on-primary flex items-center gap-2 px-6 py-4 rounded-full shadow-xl hover:scale-105 transition-transform">
+<span class="font-headline font-semibold text-sm">Show map</span>
+<span class="material-symbols-outlined text-lg">map</span>
+</a>
+</div>
+<!-- Footer -->
+<footer class="bg-[#fcf9f8] dark:bg-zinc-950 w-full border-t border-zinc-200 dark:border-zinc-800 mt-12 pb-24 md:pb-12">
+<div class="max-w-[2520px] mx-auto xl:px-20 md:px-10 sm:px-2 px-4 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
+<div class="flex flex-col gap-4">
+<h4 class="font-headline font-bold text-sm text-on-surface">Support &amp; Resources</h4>
+<ul class="flex flex-col gap-3 text-sm font-body text-secondary">
+<li class="hover:underline cursor-pointer transition-colors">Help Center</li>
+<li class="hover:underline cursor-pointer transition-colors">AirCover</li>
+<li class="hover:underline cursor-pointer transition-colors">Anti-discrimination</li>
+<li class="hover:underline cursor-pointer transition-colors">Disability support</li>
+</ul>
+</div>
+<div class="flex flex-col gap-4">
+<h4 class="font-headline font-bold text-sm text-on-surface">Community</h4>
+<ul class="flex flex-col gap-3 text-sm font-body text-secondary">
+<li class="hover:underline cursor-pointer transition-colors">Rentify.org: disaster relief</li>
+<li class="hover:underline cursor-pointer transition-colors">Combating discrimination</li>
+</ul>
+</div>
+<div class="flex flex-col gap-4">
+<h4 class="font-headline font-bold text-sm text-on-surface">Hosting</h4>
+<ul class="flex flex-col gap-3 text-sm font-body text-secondary">
+<li class="hover:underline cursor-pointer transition-colors">Rentify your home</li>
+<li class="hover:underline cursor-pointer transition-colors">AirCover for Hosts</li>
+<li class="hover:underline cursor-pointer transition-colors">Hosting resources</li>
+<li class="hover:underline cursor-pointer transition-colors">Community forum</li>
+</ul>
+</div>
+<div class="flex flex-col gap-4">
+<h4 class="font-headline font-bold text-sm text-on-surface">About</h4>
+<ul class="flex flex-col gap-3 text-sm font-body text-secondary">
+<li class="hover:underline cursor-pointer transition-colors">Newsroom</li>
+<li class="hover:underline cursor-pointer transition-colors">New features</li>
+<li class="hover:underline cursor-pointer transition-colors">Careers</li>
+<li class="hover:underline cursor-pointer transition-colors">Investors</li>
+</ul>
+</div>
+</div>
+<div class="max-w-[2520px] mx-auto xl:px-20 md:px-10 px-4 pt-8 pb-8 border-t border-zinc-200/50 dark:border-zinc-800/50 flex flex-col md:flex-row justify-between items-center gap-4">
+<div class="text-sm font-body text-secondary">
+                © 2024 Rentify, Inc. · Privacy · Terms · Sitemap
+            </div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2 text-sm font-headline font-semibold text-on-surface cursor-pointer hover:underline">
+<span class="material-symbols-outlined text-lg">language</span>
+                    English (US)
+                </div>
+<div class="flex items-center gap-2 text-sm font-headline font-semibold text-on-surface cursor-pointer hover:underline">
+                    € EUR
+                </div>
+</div>
+</div>
+</footer>
+<!-- Mobile Bottom Nav (Suppressed on Web per Rules) -->
+<div class="md:hidden fixed bottom-0 left-0 right-0 bg-surface/95 glass-nav border-t border-zinc-200/50 z-50 px-8 py-3 flex justify-between items-center">
+<div class="flex flex-col items-center gap-1 text-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">search</span>
+<span class="text-[10px] font-headline font-bold">Explore</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-secondary opacity-60">
+<span class="material-symbols-outlined">favorite</span>
+<span class="text-[10px] font-headline font-semibold">Wishlists</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-secondary opacity-60">
+<span class="material-symbols-outlined">luggage</span>
+<span class="text-[10px] font-headline font-semibold">Trips</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-secondary opacity-60">
+<span class="material-symbols-outlined">chat</span>
+<span class="text-[10px] font-headline font-semibold">Inbox</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-secondary opacity-60">
+<span class="material-symbols-outlined">account_circle</span>
+<span class="text-[10px] font-headline font-semibold">Profile</span>
+</div>
+</div>
+</body></html>
