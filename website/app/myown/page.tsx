@@ -5,12 +5,11 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { useAppStore, type UserProperty } from "@/store/useAppStore";
-import { getMainImage, isValidImage } from "@/lib/imageUtils";
+import { useAppStore } from "@/store/useAppStore";
 
 export default function MyOwnPage() {
   const router = useRouter();
-  const { lang, user, logout, getUserProperties, updateUser } = useAppStore();
+  const { lang, user, logout, updateUser } = useAppStore();
   const t = (en: string, ar: string) => (lang === "ar" ? ar : en);
 
   const [mounted, setMounted] = useState(false);
@@ -19,11 +18,10 @@ export default function MyOwnPage() {
   const [scanning, setScanning] = useState(false);
   const [scanDone, setScanDone] = useState(false);
   const [avatar, setAvatar] = useState<string | null>(user?.avatar || null);
-  const [userProperties, setUserProperties] = useState<UserProperty[]>([]);
+  const [userProperties, setUserProperties] = useState<any[]>([]);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { deleteUserProperty } = useAppStore();
 
   async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -86,10 +84,20 @@ export default function MyOwnPage() {
 
   useEffect(() => {
     if (user?.id) {
-      const properties = getUserProperties(user.id ?? "");
-      setUserProperties(properties);
+      const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+      const token = useAppStore.getState().token || localStorage.getItem("rentify_token");
+      if (token) {
+        fetch(`${apiBase}/api/properties/mine`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+          .then((r) => r.json())
+          .then((json) => {
+            if (json.success) setUserProperties(json.data);
+          })
+          .catch(() => {});
+      }
     }
-  }, [user, getUserProperties]);
+  }, [user]);
 
   if (!mounted || !user) return null;
 
@@ -103,17 +111,23 @@ export default function MyOwnPage() {
     }, 3000);
   }
 
-  function handleDeleteConfirm() {
+  async function handleDeleteConfirm() {
     if (!confirmDeleteId || !user) return;
     setDeleting(true);
-    deleteUserProperty(confirmDeleteId, user.id ?? "");
-    setTimeout(() => {
+    try {
+      const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+      const token = useAppStore.getState().token || localStorage.getItem("rentify_token");
+      await fetch(`${apiBase}/api/properties/${confirmDeleteId}`, {
+        method: "DELETE",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      setUserProperties((prev) => prev.filter((p) => String(p.id) !== confirmDeleteId));
+    } catch {
+      // ignore
+    } finally {
       setConfirmDeleteId(null);
       setDeleting(false);
-      // Refresh properties
-      const updated = getUserProperties(user.id ?? "");
-      setUserProperties(updated);
-    }, 300);
+    }
   }
 
   return (
@@ -273,30 +287,33 @@ export default function MyOwnPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {userProperties.map((property) => (
+              {userProperties.map((property) => {
+                const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+                const imgSrc = property.image_url?.startsWith("http")
+                  ? property.image_url
+                  : property.image_url ? `${apiBase}${property.image_url}` : null;
+
+                return (
                 <div
                   key={property.id}
                   className="group rounded-2xl overflow-hidden bg-white border border-zinc-200 shadow-sm hover:shadow-lg hover:border-zinc-300 transition-all cursor-pointer"
-                  onClick={() => router.push(`/listings/${property.id}`)}
+                  onClick={() => router.push(`/details/${property.id}`)}
                 >
                   {/* Property Image */}
                   <div className="relative w-full h-48 bg-gradient-to-br from-zinc-100 to-zinc-200 overflow-hidden">
-                    {(() => {
-                      const mainImage = getMainImage(property);
-                      return isValidImage(mainImage) ? (
-                        <img
-                          src={mainImage}
-                          alt={lang === "ar" ? property.titleAr : property.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center">
-                          <span className="material-symbols-outlined text-zinc-400" style={{ fontSize: 48 }}>
-                            image_not_supported
-                          </span>
-                        </div>
-                      );
-                    })()}
+                    {imgSrc ? (
+                      <img
+                        src={imgSrc}
+                        alt={property.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <span className="material-symbols-outlined text-zinc-400" style={{ fontSize: 48 }}>
+                          image_not_supported
+                        </span>
+                      </div>
+                    )}
 
                     {/* Edit/Delete overlay */}
                     <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-3 transition-opacity">
@@ -313,7 +330,7 @@ export default function MyOwnPage() {
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          setConfirmDeleteId(property.id);
+                          setConfirmDeleteId(String(property.id));
                         }}
                         className="bg-red-600 hover:bg-red-700 text-white p-3 rounded-full shadow-lg transition-colors"
                         title={t("Delete", "حذف")}
@@ -326,41 +343,44 @@ export default function MyOwnPage() {
                   {/* Property Info */}
                   <div className="p-4">
                     <h3 className="text-lg font-bold mb-2 text-zinc-900 line-clamp-2" style={{ fontFamily: "var(--font-headline)" }}>
-                      {lang === "ar" ? property.titleAr : property.title}
+                      {property.title}
                     </h3>
 
                     <p className="text-sm text-zinc-500 mb-3 flex items-center gap-1">
                       <span className="material-symbols-outlined text-base">location_on</span>
-                      {property.location}
+                      {property.location_city}
                     </p>
 
                     <div className="flex gap-4 mb-3 text-sm">
                       <span className="flex items-center gap-1 text-zinc-600">
                         <span className="material-symbols-outlined text-base">bed</span>
-                        {property.beds} {t("beds", "سرير")}
+                        {property.bedrooms} {t("beds", "سرير")}
                       </span>
                       <span className="flex items-center gap-1 text-zinc-600">
                         <span className="material-symbols-outlined text-base">bathtub</span>
-                        {property.baths} {t("baths", "حمام")}
+                        {property.bathrooms} {t("baths", "حمام")}
                       </span>
-                      <span className="flex items-center gap-1 text-zinc-600">
-                        <span className="material-symbols-outlined text-base">square_foot</span>
-                        {property.area} m²
-                      </span>
+                      {property.area_sqm && (
+                        <span className="flex items-center gap-1 text-zinc-600">
+                          <span className="material-symbols-outlined text-base">square_foot</span>
+                          {property.area_sqm} m²
+                        </span>
+                      )}
                     </div>
 
                     <div className="flex items-end justify-between">
                       <div>
-                        <p className="text-xl font-bold text-zinc-900">{property.priceLabel}</p>
-                        <p className="text-xs text-zinc-400">{property.pricePeriod}</p>
+                        <p className="text-xl font-bold text-zinc-900">{property.price_per_night} JOD</p>
+                        <p className="text-xs text-zinc-400">/ {property.rent_type || "month"}</p>
                       </div>
                       <span className="text-xs bg-zinc-100 text-zinc-600 px-2 py-1 rounded font-semibold">
-                        {property.type}
+                        {property.property_type}
                       </span>
                     </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>

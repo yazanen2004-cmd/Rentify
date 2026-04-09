@@ -84,6 +84,8 @@ const getPublicPropertyById = async (req, res) => {
     const result = await db.query(`
       SELECT
         p.*,
+        u.name AS owner_name,
+        u.avatar_url AS owner_avatar,
         COALESCE(
           (SELECT json_agg(pi.image_url ORDER BY pi.sort_order)
            FROM property_images pi WHERE pi.property_id = p.id),
@@ -100,9 +102,9 @@ const getPublicPropertyById = async (req, res) => {
         COALESCE(
           (SELECT json_agg(json_build_object(
             'id', r.id, 'rating', r.rating, 'comment', r.comment,
-            'created_at', r.created_at, 'user_name', u.name
+            'created_at', r.created_at, 'user_name', uu.name
           ) ORDER BY r.created_at DESC)
-           FROM reviews r JOIN users u ON r.user_id = u.id
+           FROM reviews r JOIN users uu ON r.user_id = uu.id
            WHERE r.property_id = p.id),
           '[]'::json
         ) AS reviews,
@@ -113,6 +115,7 @@ const getPublicPropertyById = async (req, res) => {
           '[]'::json
         ) AS amenities
       FROM properties p
+      LEFT JOIN users u ON p.owner_id = u.id
       WHERE p.id = $1
     `, [id]);
 
@@ -127,16 +130,18 @@ const getPublicPropertyById = async (req, res) => {
   }
 };
 
-// @desc    Get all unique cities that have available properties
+// @desc    Get all cities with hero images and property counts
 // @route   GET /api/public/cities
 const getPublicCities = async (req, res) => {
   try {
     const result = await db.query(`
-      SELECT location_city, COUNT(*) as property_count
-      FROM properties
-      WHERE status = 'Available'
-      GROUP BY location_city
-      ORDER BY property_count DESC
+      SELECT
+        c.name, c.name_ar, c.hero_image, c.landmarks,
+        COUNT(p.id) AS property_count
+      FROM cities c
+      LEFT JOIN properties p ON p.location_city = c.name AND p.status = 'Available'
+      GROUP BY c.id
+      ORDER BY property_count DESC, c.name
     `);
 
     res.json({ success: true, data: result.rows });

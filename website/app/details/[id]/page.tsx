@@ -1,13 +1,13 @@
 "use client";
 
-import { use, useState } from "react";
+import { use, useState, useEffect } from "react";
 import { notFound, useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import dynamic from "next/dynamic";
-import { getPropertyById } from "@/lib/properties";
+import { getPropertyById, fetchPropertyById } from "@/lib/properties";
 import { getHostById } from "@/lib/hosts";
 import { useAppStore, getReviewPermission } from "@/store/useAppStore";
 import SmartDateRangePicker from "@/components/SmartDateRangePicker";
@@ -71,8 +71,16 @@ const REVIEW_CATS = [
 
 export default function DetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const property = getPropertyById(decodeURIComponent(id));
+  const cachedProperty = getPropertyById(decodeURIComponent(id));
+  const [property, setProperty] = useState(cachedProperty);
   const { lang, favourites, toggleFavourite, bookings, darkMode } = useAppStore();
+
+  // Fetch fresh data from detail API to get owner info
+  useEffect(() => {
+    fetchPropertyById(decodeURIComponent(id)).then((p) => {
+      if (p) setProperty(p);
+    });
+  }, [id]);
   const router = useRouter();
   const t = (en: string, ar: string) => (lang === "ar" ? ar : en);
 
@@ -244,13 +252,11 @@ export default function DetailsPage({ params }: { params: Promise<{ id: string }
 
         {/* Interactive Image Gallery with Lightbox */}
         {(() => {
-          // CORE DIRECTIVE: Use ONLY the main image
-          // Get main image and repeat it 5 times for all gallery slots
-          // This ensures consistency and shows only the owner-identified main image
           const mainImage = getMainImage(property);
-          // Always repeat main image 5 times (matching gallery grid: 1 large + 4 small)
-          // This removes external/random placeholder images
-          const galleryImages = [mainImage, mainImage, mainImage, mainImage, mainImage];
+          // Use actual uploaded images, fall back to main image
+          const galleryImages = property.images && property.images.length > 0
+            ? property.images
+            : [mainImage];
 
           return (
             <ImageGalleryLightbox
@@ -281,31 +287,33 @@ export default function DetailsPage({ params }: { params: Promise<{ id: string }
 
             {/* Host */}
             {(() => {
-              const host = getHostById(property.hostId ?? "ahmad-al-rashid");
-              const hostId = property.hostId ?? "ahmad-al-rashid";
+              const host = getHostById(property.hostId ?? "");
+              const hostId = property.hostId ?? "";
+              const hostName = property.hostName || (host ? (lang === "ar" ? host.nameAr : host.name) : t("Host", "المضيف"));
+              const hostAvatarUrl = property.hostAvatar || host?.avatar;
               return (
                 <Link
                   href={`/host/${hostId}`}
                   className="flex items-center gap-3 border-t border-zinc-200 py-6 group hover:bg-zinc-50 -mx-1 px-1 rounded-lg transition"
                 >
                   <div className="w-12 h-12 rounded-full overflow-hidden bg-zinc-300 flex items-center justify-center text-zinc-600 shrink-0">
-                    {host ? (
-                      <Image src={host.avatar} alt={host.name} width={48} height={48} className="object-cover w-full h-full" />
+                    {hostAvatarUrl ? (
+                      <img src={hostAvatarUrl} alt={hostName} width={48} height={48} className="object-cover w-full h-full" />
                     ) : (
-                      <span className="material-symbols-outlined text-2xl">person</span>
+                      <span className="text-xl font-bold">{hostName.charAt(0).toUpperCase()}</span>
                     )}
                   </div>
                   <div className="flex-1">
                     <p className="font-semibold text-sm group-hover:underline">
                       {t("Hosted by", "المضيف:")}{" "}
-                      {host ? (lang === "ar" ? host.nameAr : host.name) : "Ahmad Al-Rashid"}
+                      {hostName}
                     </p>
                     <p className="text-zinc-500 text-xs">
                       {host?.isVerified && (
                         <span className="material-symbols-outlined text-xs align-middle me-0.5" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
                       )}
                       {host?.isSuperhost && <>{t("Superhost", "مضيف متميز")} · </>}
-                      {host?.yearsHosting ?? 3} {t("years hosting", "سنوات من الاستضافة")}
+                      {host?.yearsHosting ?? 1} {t("years hosting", "سنوات من الاستضافة")}
                     </p>
                   </div>
                   <span

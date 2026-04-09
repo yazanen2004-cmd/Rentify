@@ -32,6 +32,8 @@ export interface Property {
   images?: string[];
   rentType?: "daily" | "monthly" | "yearly";
   hostId?: string;
+  hostName?: string;
+  hostAvatar?: string;
 }
 
 export interface Host {

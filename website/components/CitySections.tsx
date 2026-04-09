@@ -5,89 +5,42 @@ import Link from "next/link";
 import Image from "next/image";
 import PropertyCard from "./PropertyCard";
 import { useAppStore } from "@/store/useAppStore";
+import { getApiBase } from "@/lib/api";
 import type { Property } from "@/types";
 
-/* ── All Jordanian destinations (Explore section) ───────────────── */
-const EXPLORE_DESTINATIONS = [
-  {
-    key: "Amman",
-    nameAr: "عمّان",
-    heroImg: "https://images.unsplash.com/photo-1610016302534-6f67f1c968d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=900&q=80",
-    landmarks: ["Amman Citadel", "Roman Theater", "Rainbow Street"],
-  },
-  {
-    key: "Irbid",
-    nameAr: "إربد",
-    heroImg: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?ixlib=rb-4.0.3&auto=format&fit=crop&w=900&q=80",
-    landmarks: ["Umm Qais"],
-  },
-  {
-    key: "Zarqa",
-    nameAr: "الزرقاء",
-    heroImg: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?ixlib=rb-4.0.3&auto=format&fit=crop&w=900&q=80",
-    landmarks: ["Azraq Wetland Reserve", "Qasr Azraq"],
-  },
-  {
-    key: "Balqa",
-    nameAr: "البلقاء (السلط)",
-    heroImg: "https://images.unsplash.com/photo-1533929736458-ca588d08c8be?ixlib=rb-4.0.3&auto=format&fit=crop&w=900&q=80",
-    landmarks: ["As-Salt Old Town", "Salt Heritage Museum"],
-  },
-  {
-    key: "Madaba",
-    nameAr: "مادبا",
-    heroImg: "https://images.unsplash.com/photo-1566438480900-0609be27a4be?ixlib=rb-4.0.3&auto=format&fit=crop&w=900&q=80",
-    landmarks: ["St. George Church", "Mount Nebo"],
-  },
-  {
-    key: "Dead Sea",
-    nameAr: "البحر الميت",
-    heroImg: "https://images.unsplash.com/photo-1544550581-5f7ceaf7f992?ixlib=rb-4.0.3&auto=format&fit=crop&w=900&q=80",
-    landmarks: ["Lowest Point on Earth", "Mineral Beaches"],
-  },
-  {
-    key: "Karak",
-    nameAr: "الكرك",
-    heroImg: "https://images.unsplash.com/photo-1548013146-72479768bada?ixlib=rb-4.0.3&auto=format&fit=crop&w=900&q=80",
-    landmarks: ["Karak Castle"],
-  },
-  {
-    key: "Tafilah",
-    nameAr: "الطفيلة",
-    heroImg: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?ixlib=rb-4.0.3&auto=format&fit=crop&w=900&q=80",
-    landmarks: ["Dana Biosphere Reserve"],
-  },
-  {
-    key: "Ma'an",
-    nameAr: "معان",
-    heroImg: "https://images.unsplash.com/photo-1580834341580-8c17a3a630ca?ixlib=rb-4.0.3&auto=format&fit=crop&w=900&q=80",
-    landmarks: ["Petra", "Wadi Rum"],
-  },
-  {
-    key: "Aqaba",
-    nameAr: "العقبة",
-    heroImg: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?ixlib=rb-4.0.3&auto=format&fit=crop&w=900&q=80",
-    landmarks: ["Aqaba Marine Park", "Aqaba Fort"],
-  },
-  {
-    key: "Mafraq",
-    nameAr: "المفرق",
-    heroImg: "https://images.unsplash.com/photo-1547036967-23d11aacaee0?ixlib=rb-4.0.3&auto=format&fit=crop&w=900&q=80",
-    landmarks: ["Qasr Amra", "Umm al-Jimal"],
-  },
-  {
-    key: "Jerash",
-    nameAr: "جرش",
-    heroImg: "https://images.unsplash.com/photo-1561553590-267fc716698a?ixlib=rb-4.0.3&auto=format&fit=crop&w=900&q=80",
-    landmarks: ["Jerash Ruins"],
-  },
-  {
-    key: "Ajloun",
-    nameAr: "عجلون",
-    heroImg: "https://images.unsplash.com/photo-1500076656116-558758c991c1?ixlib=rb-4.0.3&auto=format&fit=crop&w=900&q=80",
-    landmarks: ["Ajloun Castle", "Ajloun Forest Reserve"],
-  },
-];
+/* ── Fallback images for cities without a custom hero ─────────── */
+const FALLBACK_IMAGES: Record<string, string> = {
+  Amman: "https://images.unsplash.com/photo-1610016302534-6f67f1c968d8?auto=format&fit=crop&w=900&q=80",
+  Irbid: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80",
+  Zarqa: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=900&q=80",
+  Madaba: "https://images.unsplash.com/photo-1566438480900-0609be27a4be?auto=format&fit=crop&w=900&q=80",
+  "Dead Sea": "https://images.unsplash.com/photo-1544550581-5f7ceaf7f992?auto=format&fit=crop&w=900&q=80",
+  Karak: "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=900&q=80",
+  Tafilah: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80",
+  "Ma'an": "https://images.unsplash.com/photo-1580834341580-8c17a3a630ca?auto=format&fit=crop&w=900&q=80",
+  Aqaba: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80",
+  Mafraq: "https://images.unsplash.com/photo-1547036967-23d11aacaee0?auto=format&fit=crop&w=900&q=80",
+  Jerash: "https://images.unsplash.com/photo-1561553590-267fc716698a?auto=format&fit=crop&w=900&q=80",
+  Ajloun: "https://images.unsplash.com/photo-1500076656116-558758c991c1?auto=format&fit=crop&w=900&q=80",
+  Salt: "https://images.unsplash.com/photo-1533929736458-ca588d08c8be?auto=format&fit=crop&w=900&q=80",
+};
+
+interface CityData {
+  name: string;
+  name_ar: string;
+  hero_image: string | null;
+  landmarks: string[];
+  property_count: number;
+}
+
+function getCityImage(city: CityData): string {
+  if (city.hero_image) {
+    if (city.hero_image.startsWith("http")) return city.hero_image;
+    const base = typeof window !== "undefined" ? (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000") : "http://localhost:5000";
+    return `${base}${city.hero_image}`;
+  }
+  return FALLBACK_IMAGES[city.name] || "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80";
+}
 
 /* ── City carousel config (only cities with listings) ───────────── */
 const CITY_CONFIG = [
@@ -135,50 +88,46 @@ const CITY_CONFIG = [
 
 /* ── Destination card ─────────────────────────────────────────────── */
 const DestinationCard = memo(function DestinationCard({
-  dest,
+  city,
   lang,
-  propCount,
 }: {
-  dest: (typeof EXPLORE_DESTINATIONS)[0];
+  city: CityData;
   lang: string;
-  propCount: number;
 }) {
   const t = (en: string, ar: string) => (lang === "ar" ? ar : en);
+  const imgSrc = getCityImage(city);
 
   return (
     <Link
-      href={`/?city=${dest.key}`}
+      href={`/?city=${city.name}`}
       className="group relative rounded-2xl overflow-hidden shrink-0 w-52 cursor-pointer block"
       style={{ height: 176 }}
     >
-      <Image
-        src={dest.heroImg}
-        alt={dest.key}
-        fill
-        className="object-cover transition-transform duration-500 group-hover:scale-110"
-        sizes="208px"
+      <img
+        src={imgSrc}
+        alt={city.name}
+        className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
       />
       {/* Gradient overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
 
       <div className="absolute bottom-0 left-0 right-0 p-3">
-        {/* City name */}
         <p
           className="text-white font-bold text-base leading-tight"
           style={{ fontFamily: "var(--font-headline)", textShadow: "0 1px 4px rgba(0,0,0,0.5)" }}
         >
-          {t(dest.key, dest.nameAr)}
+          {t(city.name, city.name_ar)}
         </p>
 
-        {/* Landmarks */}
-        <p className="text-white/75 text-[11px] mt-1 leading-snug line-clamp-2">
-          {dest.landmarks.join(" · ")}
-        </p>
+        {city.landmarks && city.landmarks.length > 0 && (
+          <p className="text-white/75 text-[11px] mt-1 leading-snug line-clamp-2">
+            {city.landmarks.join(" · ")}
+          </p>
+        )}
 
-        {/* Property count badge (only if listings exist) */}
-        {propCount > 0 && (
+        {Number(city.property_count) > 0 && (
           <span className="inline-block mt-1.5 bg-white/20 backdrop-blur-sm text-white text-[10px] font-semibold px-2 py-0.5 rounded-full border border-white/30">
-            {propCount} {t("stays", "إقامة")}
+            {city.property_count} {t("stays", "إقامة")}
           </span>
         )}
       </div>
@@ -262,6 +211,15 @@ export default function CitySections({ properties }: { properties: Property[] })
   const lang = useAppStore((s) => s.lang);
   const t = (en: string, ar: string) => (lang === "ar" ? ar : en);
   const exploreRef = useRef<HTMLDivElement>(null);
+  const [cities, setCities] = useState<CityData[]>([]);
+
+  useEffect(() => {
+    const base = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+    fetch(`${base}/api/public/cities`)
+      .then((r) => r.json())
+      .then((json) => { if (json.success) setCities(json.data); })
+      .catch(() => {});
+  }, []);
 
   const citiesWithListings = useMemo(
     () => CITY_CONFIG.filter((cfg) => properties.some((p) => cfg.match(p.location))),
@@ -299,12 +257,11 @@ export default function CitySections({ properties }: { properties: Property[] })
           </button>
 
           <div ref={exploreRef} className="flex gap-4 overflow-x-auto hide-scrollbar pb-2 scroll-smooth">
-            {EXPLORE_DESTINATIONS.map((dest) => (
+            {cities.map((city) => (
               <DestinationCard
-                key={dest.key}
-                dest={dest}
+                key={city.name}
+                city={city}
                 lang={lang}
-                propCount={properties.filter((p) => p.location.includes(dest.key)).length}
               />
             ))}
           </div>

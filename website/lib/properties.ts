@@ -40,6 +40,8 @@ function mapProperty(row: Record<string, unknown>): Property {
     lat: row.latitude ? Number(row.latitude) : undefined,
     lng: row.longitude ? Number(row.longitude) : undefined,
     hostId: row.owner_id ? String(row.owner_id) : undefined,
+    hostName: (row.owner_name as string) || undefined,
+    hostAvatar: row.owner_avatar ? getImageUrl(row.owner_avatar as string) : undefined,
   };
 }
 

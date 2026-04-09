@@ -2,6 +2,7 @@ const multer = require('multer');
 const path = require('path');
 const crypto = require('crypto');
 const db = require('../config/db');
+const { moderateImages } = require('../middleware/imageModeration');
 
 // Configure multer storage — saves to /public/uploads/ with unique filenames
 const storage = multer.diskStorage({
@@ -15,20 +16,23 @@ const storage = multer.diskStorage({
   },
 });
 
-// File filter — only accept images
+// File filter — accept images and videos
 const fileFilter = (req, file, cb) => {
-  const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+  const allowed = [
+    'image/jpeg', 'image/png', 'image/webp', 'image/avif',
+    'video/mp4', 'video/webm', 'video/quicktime',
+  ];
   if (allowed.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error('Only JPEG, PNG, WebP, and AVIF images are allowed'), false);
+    cb(new Error('Only JPEG, PNG, WebP, AVIF images and MP4, WebM, MOV videos are allowed'), false);
   }
 };
 
 const upload = multer({
   storage,
   fileFilter,
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB max per file
+  limits: { fileSize: 50 * 1024 * 1024 }, // 50MB max per file (videos can be large)
 });
 
 // @desc    Upload a single image
@@ -64,6 +68,7 @@ const uploadMultiple = [
 // @route   POST /api/upload/property/:propertyId
 const uploadPropertyImages = [
   upload.array('images', 10),
+  moderateImages,
   async (req, res) => {
     try {
       const { propertyId } = req.params;
@@ -72,10 +77,14 @@ const uploadPropertyImages = [
       }
 
       const results = [];
+      // Find the first image file (not video) to use as thumbnail
+      const firstImageFile = req.files.find(f => f.mimetype.startsWith('image/'));
+      let thumbnailSet = false;
+
       for (let i = 0; i < req.files.length; i++) {
         const file = req.files[i];
         const url = `/uploads/${file.filename}`;
-        const isPrimary = i === 0;
+        const isPrimary = firstImageFile ? (file === firstImageFile) : (i === 0);
 
         const result = await db.query(
           `INSERT INTO property_images (property_id, image_url, is_primary, sort_order)
@@ -84,12 +93,13 @@ const uploadPropertyImages = [
         );
         results.push(result.rows[0]);
 
-        // Set the first image as the property's main image_url
-        if (isPrimary) {
+        // Set the first image (not video) as the property's main thumbnail
+        if (isPrimary && !thumbnailSet) {
           await db.query(
             'UPDATE properties SET image_url = $1 WHERE id = $2',
             [url, propertyId]
           );
+          thumbnailSet = true;
         }
       }
 

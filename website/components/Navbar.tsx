@@ -142,10 +142,10 @@ export default function Navbar({ searchBar = true }: { searchBar?: boolean }) {
         boxShadow: "0 2px 24px rgba(186,0,54,0.04), 0 1px 0 rgba(229,226,225,0.8)",
       }}
     >
-      <div className="max-w-7xl mx-auto px-4 md:px-8 lg:px-12 flex justify-between items-center h-20">
+      <div className="w-full px-4 md:px-8 lg:px-12 relative flex justify-between items-center h-20">
 
         {/* ── Back + Logo ──────────────────────────────────────── */}
-        <div className="flex-1 flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <BackButton />
           <Link
             href="/"
@@ -177,40 +177,40 @@ export default function Navbar({ searchBar = true }: { searchBar?: boolean }) {
 
         {/* ── Search bar ────────────────────────────────────────── */}
         {searchBar && (
-          <div className="hidden md:flex flex-none items-center gap-3">
+          <div className="hidden md:flex absolute left-[45%] -translate-x-1/2 items-center gap-3 pointer-events-auto">
             <div
-              className="flex items-center rounded-full py-2 ps-6 pe-2 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+              className="flex items-center rounded-full py-1.5 ps-4 pe-1.5 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
               style={{ background: "rgba(255,255,255,0.7)", border: "1px solid rgba(229,226,225,0.9)" }}
               onClick={() => router.push("/search")}
             >
               <button
                 ref={twRef}
-                className="font-semibold text-sm px-4 border-e border-zinc-200 min-w-[90px] text-start"
+                className="font-semibold text-xs px-3 border-e border-zinc-200 min-w-[70px] text-start"
                 style={{ fontFamily: "var(--font-headline)" }}
               >
                 {t("Anywhere", "في أي مكان")}
               </button>
               <button
-                className="font-semibold text-sm px-4 border-e border-zinc-200"
+                className="font-semibold text-xs px-3 border-e border-zinc-200"
                 style={{ fontFamily: "var(--font-headline)" }}
               >
                 {t("Any week", "أي أسبوع")}
               </button>
               <button
-                className="font-normal text-sm px-4 text-zinc-500"
+                className="font-normal text-xs px-3 text-zinc-500"
                 style={{ fontFamily: "var(--font-headline)" }}
               >
                 {t("Add guests", "إضافة ضيوف")}
               </button>
-              <div className={`${darkMode ? "bg-amber-500" : "bg-[#ba0036]"} p-2.5 rounded-full flex items-center justify-center ms-2 transition-colors duration-400`}>
-                <span className="material-symbols-outlined text-white text-lg">search</span>
+              <div className={`${darkMode ? "bg-amber-500" : "bg-[#ba0036]"} p-2 rounded-full flex items-center justify-center ms-1.5 transition-colors duration-400`}>
+                <span className="material-symbols-outlined text-white text-base">search</span>
               </div>
             </div>
           </div>
         )}
 
         {/* ── Right actions ─────────────────────────────────────── */}
-        <div className="flex-1 flex items-center justify-end gap-1.5 md:gap-2">
+        <div className="flex items-center gap-1 md:gap-1.5 shrink-0">
 
           {/* Rentify your home — desktop only */}
           <Link

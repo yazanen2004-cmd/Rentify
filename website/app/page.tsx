@@ -14,12 +14,12 @@ import type { Property } from "@/types";
 const MapModal = dynamic(() => import("@/components/MapModal"), { ssr: false });
 
 const CATEGORIES = [
-  { id: "Apartment",  label: "Apartments",        labelAr: "شقق",         icon: "apartment",       color: "text-[#ba0036]",  bg: "bg-red-50"    },
-  { id: "Villa",      label: "Villas",             labelAr: "فلل",         icon: "villa",            color: "text-amber-600", bg: "bg-amber-50"  },
-  { id: "Compound",   label: "Compounds",          labelAr: "كمباوند",     icon: "holiday_village",  color: "text-emerald-600",bg: "bg-emerald-50"},
-  { id: "House",      label: "Traditional Houses", labelAr: "بيوت قديمة",  icon: "home_work",        color: "text-orange-600",bg: "bg-orange-50" },
-  { id: "Chalet",     label: "Chalets",            labelAr: "شاليهات",     icon: "beach_access",     color: "text-sky-500",   bg: "bg-sky-50"    },
-  { id: "Studio",     label: "Studios",            labelAr: "ستوديو",      icon: "single_bed",       color: "text-pink-600",  bg: "bg-pink-50"   },
+  { id: "Apartment",  label: "Apartments",  labelAr: "شقق",       icon: "apartment" },
+  { id: "Villa",      label: "Villas",      labelAr: "فلل",       icon: "villa" },
+  { id: "Compound",   label: "Compounds",   labelAr: "كمباوند",   icon: "holiday_village" },
+  { id: "House",      label: "Houses",      labelAr: "بيوت",      icon: "home" },
+  { id: "Chalet",     label: "Chalets",     labelAr: "شاليهات",   icon: "cottage" },
+  { id: "Studio",     label: "Studios",     labelAr: "ستوديو",    icon: "single_bed" },
 ];
 
 export default function HomePage() {
@@ -49,66 +49,48 @@ export default function HomePage() {
       <Navbar searchBar />
 
       {/* ── Category sub-nav ──────────────────────────────────── */}
-      <nav className="sticky top-20 z-40 bg-[#fcf9f8] border-b border-zinc-200/50">
-        <div className="max-w-7xl mx-auto px-4 md:px-8 lg:px-12 flex items-center h-16 md:h-20">
-          <div className="flex items-center gap-4 md:gap-8 lg:gap-10 overflow-x-auto whitespace-nowrap hide-scrollbar flex-1 py-3 md:py-4 md:justify-center">
+      <nav className="sticky top-[72px] z-40 bg-[#fcf9f8]/95 backdrop-blur-sm border-b border-zinc-200/60">
+        <div className="max-w-7xl mx-auto px-4 md:px-8 lg:px-12 flex items-center gap-4">
+          <div className="flex items-center gap-2 md:gap-3 overflow-x-auto whitespace-nowrap hide-scrollbar flex-1 py-3 md:justify-center">
 
             {/* All */}
             <button
               onClick={() => setActiveCategory(null)}
-              className={`cat-chip flex flex-col items-center gap-1.5 md:gap-2 min-w-max cursor-pointer pb-2 select-none transition-all ${
-                activeCategory === null ? "active border-b-2 border-zinc-900" : ""
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold transition-all select-none shrink-0 ${
+                activeCategory === null
+                  ? "bg-zinc-900 text-white shadow-md"
+                  : "bg-white text-zinc-600 border border-zinc-200 hover:border-zinc-400 hover:shadow-sm"
               }`}
+              style={{ fontFamily: "var(--font-headline)" }}
             >
-              <div className="w-10 h-10 md:w-12 md:h-12 rounded-2xl bg-zinc-100 flex items-center justify-center transition-all">
-                <span
-                  className="material-symbols-outlined text-zinc-700 text-[24px] md:text-[28px]"
-                  style={{ fontVariationSettings: "'FILL' 1" }}
-                >
-                  grid_view
-                </span>
-              </div>
-              <span
-                className="text-[10px] md:text-xs font-semibold whitespace-nowrap"
-                style={{ fontFamily: "var(--font-headline)" }}
-              >
-                {t("All", "الكل")}
-              </span>
+              <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>grid_view</span>
+              {t("All", "الكل")}
             </button>
 
             {CATEGORIES.map((cat) => (
               <button
                 key={cat.id}
                 onClick={() => setActiveCategory(activeCategory === cat.id ? null : cat.id)}
-                className={`cat-chip flex flex-col items-center gap-1.5 md:gap-2 min-w-max cursor-pointer pb-2 select-none transition-all ${
-                  activeCategory === cat.id ? "active border-b-2 border-zinc-900" : ""
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold transition-all select-none shrink-0 ${
+                  activeCategory === cat.id
+                    ? "bg-zinc-900 text-white shadow-md"
+                    : "bg-white text-zinc-600 border border-zinc-200 hover:border-zinc-400 hover:shadow-sm"
                 }`}
+                style={{ fontFamily: "var(--font-headline)" }}
               >
-                <div className={`w-10 h-10 md:w-12 md:h-12 rounded-2xl ${cat.bg} flex items-center justify-center transition-all`}>
-                  <span
-                    className={`material-symbols-outlined ${cat.color} text-[24px] md:text-[28px]`}
-                    style={{ fontVariationSettings: "'FILL' 1" }}
-                  >
-                    {cat.icon}
-                  </span>
-                </div>
-                <span
-                  className="text-[10px] md:text-xs font-semibold whitespace-nowrap"
-                  style={{ fontFamily: "var(--font-headline)" }}
-                >
-                  {t(cat.label, cat.labelAr)}
-                </span>
+                <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>{cat.icon}</span>
+                {t(cat.label, cat.labelAr)}
               </button>
             ))}
           </div>
 
-          {/* Filters button — visible on all sizes, larger on desktop */}
+          {/* Filters button */}
           <button
             onClick={() => router.push("/search")}
-            className="shrink-0 ms-3 md:ms-4 flex items-center gap-1.5 md:gap-2 border border-zinc-300 rounded-xl px-3 py-2 md:px-4 md:py-2.5 hover:border-zinc-500 transition-colors text-xs md:text-sm font-semibold shadow-sm"
+            className="shrink-0 flex items-center gap-1.5 border border-zinc-300 rounded-full px-3.5 py-2 hover:border-zinc-500 transition-colors text-xs font-semibold shadow-sm bg-white"
             style={{ fontFamily: "var(--font-headline)" }}
           >
-            <span className="material-symbols-outlined text-sm md:text-base">tune</span>
+            <span className="material-symbols-outlined text-sm">tune</span>
             {t("Filters", "فلاتر")}
           </button>
         </div>

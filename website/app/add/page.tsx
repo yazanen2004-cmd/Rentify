@@ -5,6 +5,11 @@ import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { useAppStore, type UserProperty } from "@/store/useAppStore";
 import { useSmartNavigation } from "@/app/hooks/usePreviousPath";
+import dynamic from "next/dynamic";
+import { ToastProvider, useToast } from "@/components/Toast";
+import SuccessModal from "@/components/SuccessModal";
+
+const LocationPicker = dynamic(() => import("@/components/LocationPicker"), { ssr: false });
 
 const STEPS_EN = ["Type", "Location", "Details", "Photos", "Pricing", "Amenities", "Schedule", "Publish"];
 const STEPS_AR = ["النوع", "الموقع", "التفاصيل", "الصور", "السعر", "المرافق", "الجدول", "النشر"];
@@ -41,24 +46,43 @@ const TYPES = [
 ];
 
 export default function AddPage() {
+  return (
+    <ToastProvider>
+      <AddPageInner />
+    </ToastProvider>
+  );
+}
+
+function AddPageInner() {
   const router = useRouter();
   const pathname = usePathname();
   const { lang, user, addUserProperty } = useAppStore();
   const { previousPath, goBack, storePreviousPath } = useSmartNavigation();
+  const toast = useToast();
   const t = (en: string, ar: string) => (lang === "ar" ? ar : en);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   const [mounted, setMounted] = useState(false);
   const [started, setStarted] = useState(false);
   const [step, setStep] = useState(0);
   const [isDragOver, setIsDragOver] = useState(false);
+  const [publishing, setPublishing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const mediaFilesRef = useRef<File[]>([]);
   const [form, setForm] = useState({
+    title: "",
     type: "",
     location: "",
     city: "",
     beds: 1,
     baths: 1,
+    livingRooms: 1,
+    kitchens: 1,
+    balconies: 0,
+    floor: "",
+    totalFloors: "",
     area: "",
+    furnished: "" as "" | "furnished" | "semi" | "unfurnished",
     description: "",
     descriptionAr: "",
     price: "",
@@ -68,6 +92,8 @@ export default function AddPage() {
     availableFrom: "",
     availableTo: "",
     instantBooking: true,
+    lat: null as number | null,
+    lng: null as number | null,
   });
 
   useEffect(() => { setMounted(true); }, []);
@@ -85,21 +111,30 @@ export default function AddPage() {
     setStarted(false);
     setStep(0);
     setForm({
+      title: "",
       type: "",
       location: "",
       city: "",
       beds: 1,
       baths: 1,
+      livingRooms: 1,
+      kitchens: 1,
+      balconies: 0,
+      floor: "",
+      totalFloors: "",
       area: "",
+      furnished: "" as "" | "furnished" | "semi" | "unfurnished",
       description: "",
       descriptionAr: "",
       price: "",
       period: "/ month",
-      images: [],
-      amenities: [],
+      images: [] as string[],
+      amenities: [] as string[],
       availableFrom: "",
       availableTo: "",
       instantBooking: true,
+      lat: null as number | null,
+      lng: null as number | null,
     });
 
     // Navigate back intelligently
@@ -116,60 +151,52 @@ export default function AddPage() {
   const prev = () => setStep((s) => Math.max(s - 1, 0));
 
   /**
-   * Handle file selection - convert to base64 for preview/storage
-   * Validates file type, size, and ensures proper data URL format
+   * Handle file selection - supports images and videos
+   * Creates object URLs for preview and stores File objects for upload
    */
   const handleFileSelection = async (files: FileList | null) => {
     if (!files) return;
 
-    // Limit total images to 10 per property
     if (form.images.length >= 10) {
-      alert(t("Maximum 10 images per property.", "الحد الأقصى 10 صور لكل عقار."));
+      toast.showWarning(t("Maximum 10 files per property.", "الحد الأقصى 10 ملفات لكل عقار."));
       return;
     }
 
-    // Process each selected file
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
 
-      // Validate file is image
-      if (!file.type.startsWith("image/")) {
-        alert(t("Please select only image files.", "يرجى اختيار ملفات صور فقط."));
+      const isImage = file.type.startsWith("image/");
+      const isVideo = file.type.startsWith("video/");
+
+      if (!isImage && !isVideo) {
+        toast.showWarning(t("Please select image or video files.", "يرجى اختيار ملفات صور أو فيديو."));
         continue;
       }
 
-      // Validate file size (max 5MB per image)
-      if (file.size > 5 * 1024 * 1024) {
-        alert(t("File size must be less than 5MB.", "يجب أن يكون حجم الملف أقل من 5 ميجابايت."));
+      // 5MB for images, 50MB for videos
+      const maxSize = isVideo ? 50 * 1024 * 1024 : 5 * 1024 * 1024;
+      if (file.size > maxSize) {
+        toast.showWarning(t(
+          isVideo ? "Video must be less than 50MB." : "Image must be less than 5MB.",
+          isVideo ? "يجب أن يكون الفيديو أقل من 50 ميجابايت." : "يجب أن تكون الصورة أقل من 5 ميجابايت."
+        ));
         continue;
       }
 
-      // Check total images limit
       if (form.images.length >= 10) {
-        alert(t("Maximum 10 images per property.", "الحد الأقصى 10 صور لكل عقار."));
+        toast.showWarning(t("Maximum 10 files per property.", "الحد الأقصى 10 ملفات لكل عقار."));
         break;
       }
 
-      // Convert file to base64 data URL
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const dataUrl = e.target?.result as string;
-        // Verify data URL is valid (starts with data:image/)
-        if (dataUrl && dataUrl.startsWith("data:image/")) {
-          setForm((prevForm) => ({
-            ...prevForm,
-            images: [...prevForm.images, dataUrl],
-          }));
-        } else {
-          console.error("Invalid image data URL format");
-          alert(t("Failed to process image. Please try again.", "فشل معالجة الصورة. حاول مرة أخرى."));
-        }
-      };
-      reader.onerror = () => {
-        console.error("FileReader error");
-        alert(t("Error reading file. Please try again.", "خطأ في قراءة الملف. حاول مرة أخرى."));
-      };
-      reader.readAsDataURL(file);
+      // Store the File object for later upload
+      mediaFilesRef.current = [...mediaFilesRef.current, file];
+
+      // Create a preview URL
+      const previewUrl = URL.createObjectURL(file);
+      setForm((prevForm) => ({
+        ...prevForm,
+        images: [...prevForm.images, previewUrl],
+      }));
     }
   };
 
@@ -216,6 +243,9 @@ export default function AddPage() {
    * Remove image from selected list
    */
   const removeImage = (index: number) => {
+    // Revoke object URL to free memory
+    URL.revokeObjectURL(form.images[index]);
+    mediaFilesRef.current = mediaFilesRef.current.filter((_, i) => i !== index);
     setForm((prevForm) => ({
       ...prevForm,
       images: prevForm.images.filter((_, i) => i !== index),
@@ -229,73 +259,122 @@ export default function AddPage() {
     fileInputRef.current?.click();
   };
 
-  const publish = () => {
+  const publish = async () => {
     // Validate form - all required fields
     if (!form.type) {
-      alert(t("Please select property type.", "يرجى اختيار نوع العقار."));
+      toast.showError(t("Please select property type.", "يرجى اختيار نوع العقار."));
+      return;
+    }
+    if (!form.title || form.title.trim().length < 5) {
+      toast.showError(t("Please enter a listing title (at least 5 characters).", "يرجى إدخال عنوان الإعلان (5 أحرف على الأقل)."));
       return;
     }
     if (!form.location) {
-      alert(t("Please enter location.", "يرجى إدخال الموقع."));
+      toast.showError(t("Please enter location.", "يرجى إدخال الموقع."));
       return;
     }
     if (!form.description) {
-      alert(t("Please enter description.", "يرجى إدخال الوصف."));
+      toast.showError(t("Please enter description.", "يرجى إدخال الوصف."));
       return;
     }
     if (!form.price) {
-      alert(t("Please enter price.", "يرجى إدخال السعر."));
+      toast.showError(t("Please enter price.", "يرجى إدخال السعر."));
       return;
     }
-    if (form.images.length === 0) {
-      alert(t("Please upload at least one image.", "يرجى تحميل صورة واحدة على الأقل."));
-      return;
-    }
-
-    // Validate all images are valid data URLs
-    const validImages = form.images.filter(img => img && img.startsWith("data:image/"));
-    if (validImages.length === 0) {
-      alert(t("No valid images found. Please re-upload images.", "لم يتم العثور على صور صحيحة. يرجى إعادة تحميل الصور."));
+    if (mediaFilesRef.current.length === 0) {
+      toast.showError(t("Please upload at least one image or video.", "يرجى تحميل صورة أو فيديو واحد على الأقل."));
       return;
     }
 
-    // Generate unique property ID
-    const propertyId = `user-property-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+    setPublishing(true);
 
-    // Create property object with user's details and valid images only
-    const newProperty: UserProperty = {
-      id: propertyId,
-      userId: user.id ?? "",
-      title: form.location,
-      titleAr: form.location,
-      type: form.type,
-      location: form.location,
-      locationAr: form.location,
-      beds: form.beds,
-      baths: form.baths,
-      area: parseInt(form.area) || 0,
-      priceNum: parseInt(form.price) || 0,
-      priceLabel: `${form.price} JOD`, // Format price with currency
-      pricePeriod: form.period,
-      description: form.description,
-      descriptionAr: form.descriptionAr || form.description,
-      images: validImages, // Use only valid images
-      img: validImages[0], // Use first valid image as thumbnail
-      amenities: form.amenities.map(id => AMENITIES.find(a => a.id === id)?.label || id),
-      createdAt: new Date().toISOString(),
-    };
+    try {
+      const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+      const token = useAppStore.getState().token || localStorage.getItem("rentify_token");
 
-    // Validate that img property is set correctly
-    if (!newProperty.img || !newProperty.img.startsWith("data:image/")) {
-      alert(t("Error: Invalid image format. Please try uploading again.", "خطأ: صيغة صورة غير صحيحة. يرجى محاولة التحميل مرة أخرى."));
-      return;
+      // Map period to rent_type
+      const rentTypeMap: Record<string, string> = {
+        "/ month": "monthly",
+        "/ day": "daily",
+        "/ night": "daily",
+      };
+
+      // 1) Create the property
+      const res = await fetch(`${API_BASE}/api/properties`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          title: form.title,
+          type: form.type,
+          price: parseInt(form.price) || 0,
+          location: form.city || form.location,
+          description: form.description,
+          bedrooms: form.beds,
+          bathrooms: form.baths,
+          area: parseInt(form.area) || null,
+          rent_type: rentTypeMap[form.period] || "monthly",
+          amenities: form.amenities.map(id => AMENITIES.find(a => a.id === id)?.label || id),
+          available_from: form.availableFrom || null,
+          available_to: form.availableTo || null,
+          instant_booking: form.instantBooking,
+          latitude: form.lat,
+          longitude: form.lng,
+          living_rooms: form.livingRooms,
+          kitchens: form.kitchens,
+          balconies: form.balconies,
+          floor_number: parseInt(form.floor) || null,
+          total_floors: parseInt(form.totalFloors) || null,
+          furnished: form.furnished || null,
+        }),
+      });
+
+      const json = await res.json();
+      if (!json.success) {
+        toast.showError(json.error || t("Failed to create listing.", "فشل إنشاء العقار."));
+        setPublishing(false);
+        return;
+      }
+
+      const propertyId = json.data.id;
+
+      // 2) Upload media files (images + videos)
+      const formData = new FormData();
+      for (const file of mediaFilesRef.current) {
+        formData.append("images", file, file.name);
+      }
+
+      const uploadRes = await fetch(`${API_BASE}/api/upload/property/${propertyId}`, {
+        method: "POST",
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: formData,
+      });
+
+      const uploadJson = await uploadRes.json();
+      if (!uploadJson.success) {
+        if (uploadJson.moderation) {
+          await fetch(`${API_BASE}/api/properties/${propertyId}`, {
+            method: "DELETE",
+            headers: token ? { Authorization: `Bearer ${token}` } : {},
+          });
+        }
+        toast.showError(uploadJson.error || t("Upload failed.", "فشل التحميل."));
+        setPublishing(false);
+        return;
+      }
+
+      // Show success celebration modal
+      setShowSuccessModal(true);
+    } catch (err) {
+      console.error("Publish error:", err);
+      toast.showError(t("Something went wrong. Please try again.", "حدث خطأ ما. يرجى المحاولة مرة أخرى."));
+    } finally {
+      setPublishing(false);
     }
-
-    // Save to store
-    addUserProperty(newProperty);
-
-    alert(t("Listing published successfully!", "تم نشر العقار بنجاح!"));
-    router.push("/myown");
   };
 
   return (
@@ -647,6 +726,12 @@ export default function AddPage() {
                     { en: "Aqaba", ar: "العقبة" },
                     { en: "Madaba", ar: "مادبا" },
                     { en: "Salt", ar: "السلط" },
+                    { en: "Jerash", ar: "جرش" },
+                    { en: "Ajloun", ar: "عجلون" },
+                    { en: "Karak", ar: "الكرك" },
+                    { en: "Tafilah", ar: "الطفيلة" },
+                    { en: "Ma'an", ar: "معان" },
+                    { en: "Mafraq", ar: "المفرق" },
                   ].map((c) => (
                     <option key={c.en} value={c.en}>{t(c.en, c.ar)}</option>
                   ))}
@@ -662,57 +747,150 @@ export default function AddPage() {
                   className="w-full border border-zinc-300 rounded-xl px-4 py-3 text-sm outline-none focus:border-[#ba0036]"
                 />
               </div>
+              <div>
+                <label className="text-xs font-semibold text-zinc-500 mb-1.5 block">{t("Pin location on map", "حدد الموقع على الخريطة")}</label>
+                <LocationPicker
+                  lat={form.lat}
+                  lng={form.lng}
+                  city={form.city}
+                  lang={lang}
+                  onLocationSelect={(lat, lng) => {
+                    update("lat", lat);
+                    update("lng", lng);
+                  }}
+                  onAddressResolved={(city, street) => {
+                    if (city) update("city", city);
+                    if (street) update("location", street);
+                  }}
+                />
+              </div>
             </div>
           )}
 
           {/* Step 2: Details */}
           {step === 2 && (
-            <div className="flex flex-col gap-5">
+            <div className="flex flex-col gap-6">
               <h2 className="text-2xl font-extrabold" style={{ fontFamily: "var(--font-headline)" }}>
                 {t("Property details", "تفاصيل العقار")}
               </h2>
-              {[
-                { label: t("Bedrooms", "غرف النوم"), key: "beds" },
-                { label: t("Bathrooms", "الحمامات"), key: "baths" },
-              ].map(({ label, key }) => (
-                <div key={key} className="flex items-center justify-between border-b border-zinc-100 pb-4">
-                  <span className="font-semibold text-sm">{label}</span>
-                  <div className="flex items-center gap-3">
-                    <button
-                      onClick={() => update(key, Math.max(1, (form as any)[key] - 1))}
-                      className="w-8 h-8 rounded-full border border-zinc-300 flex items-center justify-center hover:border-zinc-500 text-lg"
+
+              {/* Title */}
+              <div>
+                <label className="text-xs font-semibold text-zinc-500 mb-1.5 block">{t("Listing title", "عنوان الإعلان")}</label>
+                <input
+                  type="text"
+                  value={form.title}
+                  onChange={(e) => update("title", e.target.value)}
+                  placeholder={t("e.g. Cozy 2BR apartment near downtown", "مثال: شقة مريحة غرفتين قرب وسط المدينة")}
+                  className="w-full border border-zinc-300 rounded-xl px-4 py-3 text-sm outline-none focus:border-[#ba0036]"
+                  maxLength={100}
+                />
+                <p className="text-xs text-zinc-400 mt-1">{t("A short, descriptive title for your listing", "عنوان قصير ووصفي لإعلانك")}</p>
+              </div>
+
+              {/* Rooms Section */}
+              <div className="bg-zinc-50 rounded-2xl p-5">
+                <h3 className="text-sm font-bold text-zinc-700 mb-4 flex items-center gap-2">
+                  <span className="material-symbols-outlined text-lg text-[#ba0036]">meeting_room</span>
+                  {t("Rooms", "الغرف")}
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {[
+                    { label: t("Bedrooms", "غرف النوم"), key: "beds", icon: "bed", min: 1 },
+                    { label: t("Bathrooms", "الحمامات"), key: "baths", icon: "bathtub", min: 1 },
+                    { label: t("Living rooms", "غرف المعيشة"), key: "livingRooms", icon: "weekend", min: 0 },
+                    { label: t("Kitchens", "المطابخ"), key: "kitchens", icon: "kitchen", min: 0 },
+                    { label: t("Balconies", "الشرفات"), key: "balconies", icon: "balcony", min: 0 },
+                  ].map(({ label, key, icon, min }) => (
+                    <div key={key} className="flex items-center justify-between bg-white rounded-xl px-4 py-3 border border-zinc-200">
+                      <div className="flex items-center gap-2">
+                        <span className="material-symbols-outlined text-zinc-400 text-lg">{icon}</span>
+                        <span className="font-medium text-sm text-zinc-700">{label}</span>
+                      </div>
+                      <div className="flex items-center gap-2.5">
+                        <button
+                          onClick={() => update(key, Math.max(min, (form as any)[key] - 1))}
+                          className="w-7 h-7 rounded-full border border-zinc-300 flex items-center justify-center hover:border-[#ba0036] hover:text-[#ba0036] text-sm transition-colors"
+                        >
+                          -
+                        </button>
+                        <span className="font-bold text-sm w-5 text-center">{(form as any)[key]}</span>
+                        <button
+                          onClick={() => update(key, (form as any)[key] + 1)}
+                          className="w-7 h-7 rounded-full border border-zinc-300 flex items-center justify-center hover:border-[#ba0036] hover:text-[#ba0036] text-sm transition-colors"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Property Info Section */}
+              <div className="bg-zinc-50 rounded-2xl p-5">
+                <h3 className="text-sm font-bold text-zinc-700 mb-4 flex items-center gap-2">
+                  <span className="material-symbols-outlined text-lg text-[#ba0036]">info</span>
+                  {t("Property info", "معلومات العقار")}
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs font-semibold text-zinc-500 mb-1.5 block">{t("Area (m²)", "المساحة (م²)")}</label>
+                    <input
+                      type="number"
+                      value={form.area}
+                      onChange={(e) => update("area", e.target.value)}
+                      placeholder="120"
+                      className="w-full border border-zinc-200 bg-white rounded-xl px-4 py-3 text-sm outline-none focus:border-[#ba0036]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-zinc-500 mb-1.5 block">{t("Furnished", "التأثيث")}</label>
+                    <select
+                      value={form.furnished}
+                      onChange={(e) => update("furnished", e.target.value)}
+                      className="w-full border border-zinc-200 bg-white rounded-xl px-4 py-3 text-sm outline-none focus:border-[#ba0036]"
                     >
-                      -
-                    </button>
-                    <span className="font-semibold w-6 text-center">{(form as any)[key]}</span>
-                    <button
-                      onClick={() => update(key, (form as any)[key] + 1)}
-                      className="w-8 h-8 rounded-full border border-zinc-300 flex items-center justify-center hover:border-zinc-500 text-lg"
-                    >
-                      +
-                    </button>
+                      <option value="">{t("Select", "اختر")}</option>
+                      <option value="furnished">{t("Fully furnished", "مفروشة بالكامل")}</option>
+                      <option value="semi">{t("Semi-furnished", "نصف مفروشة")}</option>
+                      <option value="unfurnished">{t("Unfurnished", "غير مفروشة")}</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-zinc-500 mb-1.5 block">{t("Floor number", "رقم الطابق")}</label>
+                    <input
+                      type="number"
+                      value={form.floor}
+                      onChange={(e) => update("floor", e.target.value)}
+                      placeholder={t("e.g. 3", "مثال: 3")}
+                      className="w-full border border-zinc-200 bg-white rounded-xl px-4 py-3 text-sm outline-none focus:border-[#ba0036]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-zinc-500 mb-1.5 block">{t("Total floors", "مجموع الطوابق")}</label>
+                    <input
+                      type="number"
+                      value={form.totalFloors}
+                      onChange={(e) => update("totalFloors", e.target.value)}
+                      placeholder={t("e.g. 5", "مثال: 5")}
+                      className="w-full border border-zinc-200 bg-white rounded-xl px-4 py-3 text-sm outline-none focus:border-[#ba0036]"
+                    />
                   </div>
                 </div>
-              ))}
-              <div>
-                <label className="text-xs font-semibold text-zinc-500 mb-1.5 block">{t("Area (m²)", "المساحة (م²)")}</label>
-                <input
-                  type="number"
-                  value={form.area}
-                  onChange={(e) => update("area", e.target.value)}
-                  placeholder="120"
-                  className="w-full border border-zinc-300 rounded-xl px-4 py-3 text-sm outline-none focus:border-[#ba0036]"
-                />
               </div>
+
+              {/* Description */}
               <div>
                 <label className="text-xs font-semibold text-zinc-500 mb-1.5 block">{t("Description", "الوصف")}</label>
                 <textarea
                   value={form.description}
                   onChange={(e) => update("description", e.target.value)}
-                  rows={4}
-                  placeholder={t("Share what makes your place special...", "شارك ما يجعل مكانك مميزاً...")}
+                  rows={5}
+                  placeholder={t("Share what makes your place special — features, nearby places, views, condition...", "شارك ما يجعل مكانك مميزاً — المميزات، الأماكن القريبة، الإطلالة، الحالة...")}
                   className="w-full border border-zinc-300 rounded-xl px-4 py-3 text-sm outline-none focus:border-[#ba0036] resize-none"
                 />
+                <p className="text-xs text-zinc-400 mt-1">{form.description.length}/500 {t("characters", "حرف")}</p>
               </div>
             </div>
           )}
@@ -744,7 +922,7 @@ export default function AddPage() {
                   add_photo_alternate
                 </span>
                 <span className="text-sm font-semibold" style={{ color: isDragOver ? "#ba0036" : "#a1a1aa" }}>
-                  {isDragOver ? t("Drop your photos here!", "أفلت صورك هنا!") : t("Drag your photos here", "اسحب صورك هنا")}
+                  {isDragOver ? t("Drop your files here!", "أفلت ملفاتك هنا!") : t("Drag photos or videos here", "اسحب الصور أو الفيديو هنا")}
                 </span>
                 <span className="text-xs mt-1" style={{ color: isDragOver ? "#ba0036" : "#d4d4d8" }}>
                   {t("or click to browse", "أو انقر للتصفح")}
@@ -754,27 +932,36 @@ export default function AddPage() {
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept="image/*"
+                  accept="image/*,video/mp4,video/webm,video/quicktime"
                   multiple
                   onChange={handleInputChange}
                   className="hidden"
-                  aria-label={t("Upload images", "تحميل الصور")}
+                  aria-label={t("Upload images and videos", "تحميل الصور والفيديو")}
                 />
               </div>
 
               {/* Image Previews */}
               {form.images.length > 0 && (
                 <div className="mt-6">
-                  <p className="text-sm font-semibold text-zinc-700 mb-3">{t("Selected images", "الصور المختارة")}:</p>
+                  <p className="text-sm font-semibold text-zinc-700 mb-3">{t("Selected media", "الوسائط المختارة")}:</p>
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                    {form.images.map((image, index) => (
+                    {form.images.map((url, index) => (
                       <div key={index} className="relative group">
                         {/* Thumbnail */}
-                        <img
-                          src={image}
-                          alt={`Preview ${index + 1}`}
-                          className="w-full h-28 object-cover rounded-lg border border-zinc-200 shadow-sm"
-                        />
+                        {mediaFilesRef.current[index]?.type.startsWith("video/") ? (
+                          <div className="relative w-full h-28 rounded-lg border border-zinc-200 shadow-sm overflow-hidden bg-zinc-900">
+                            <video src={url} className="w-full h-full object-cover" muted />
+                            <div className="absolute inset-0 flex items-center justify-center">
+                              <span className="material-symbols-outlined text-white text-3xl drop-shadow-lg" style={{ fontVariationSettings: "'FILL' 1" }}>play_circle</span>
+                            </div>
+                          </div>
+                        ) : (
+                          <img
+                            src={url}
+                            alt={`Preview ${index + 1}`}
+                            className="w-full h-28 object-cover rounded-lg border border-zinc-200 shadow-sm"
+                          />
+                        )}
 
                         {/* Remove Button */}
                         <button
@@ -980,6 +1167,7 @@ export default function AddPage() {
                 )}
               </p>
               <div className="bg-zinc-50 rounded-2xl p-4 w-full text-start space-y-2 text-sm mt-2">
+                <div className="flex justify-between"><span className="text-zinc-500">{t("Title", "العنوان")}</span><span className="font-semibold truncate max-w-[200px]">{form.title}</span></div>
                 <div className="flex justify-between"><span className="text-zinc-500">{t("Type", "النوع")}</span><span className="font-semibold">{TYPES.find(tp => tp.id === form.type) ? t(form.type, TYPES.find(tp => tp.id === form.type)!.labelAr) : form.type}</span></div>
                 <div className="flex justify-between"><span className="text-zinc-500">{t("City", "المدينة")}</span><span className="font-semibold">{form.city}</span></div>
                 <div className="flex justify-between"><span className="text-zinc-500">{t("Bedrooms", "غرف النوم")}</span><span className="font-semibold">{form.beds}</span></div>
@@ -1025,17 +1213,42 @@ export default function AddPage() {
           ) : (
             <button
               onClick={publish}
-              className="flex items-center gap-2 bg-[#ba0036] text-white rounded-xl px-8 py-3 font-bold text-sm hover:bg-[#920029] transition-colors shadow-lg shadow-red-100 ms-auto"
+              disabled={publishing}
+              className="flex items-center gap-2 bg-[#ba0036] text-white rounded-xl px-8 py-3 font-bold text-sm hover:bg-[#920029] transition-colors shadow-lg shadow-red-100 ms-auto disabled:opacity-60 disabled:cursor-not-allowed"
               style={{ fontFamily: "var(--font-headline)" }}
             >
-              <span className="material-symbols-outlined text-base">publish</span>
-              {t("Publish Listing", "نشر العقار")}
+              {publishing ? (
+                <>
+                  <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  {t("Publishing…", "جارٍ النشر…")}
+                </>
+              ) : (
+                <>
+                  <span className="material-symbols-outlined text-base">publish</span>
+                  {t("Publish Listing", "نشر العقار")}
+                </>
+              )}
             </button>
           )}
         </div>
       </main>
         </div>
       )}
+
+      {/* Success celebration modal */}
+      <SuccessModal
+        open={showSuccessModal}
+        onClose={() => {
+          setShowSuccessModal(false);
+          router.push("/");
+        }}
+        title={t("Listing Published!", "تم نشر العقار!")}
+        subtitle={t(
+          "Your property is now live and visible to potential tenants. You can manage it from your profile.",
+          "عقارك الآن مباشر ومرئي للمستأجرين المحتملين. يمكنك إدارته من ملفك الشخصي."
+        )}
+        buttonText={t("View Homepage", "عرض الصفحة الرئيسية")}
+      />
     </div>
   );
 }
