@@ -29,11 +29,19 @@ export default function HomePage() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
   const [properties, setProperties] = useState<Property[]>(STATIC_PROPERTIES);
+  const [loading, setLoading] = useState(STATIC_PROPERTIES.length === 0);
 
-  // Load properties from API on mount
+  // Load properties from API on mount — start immediately
   useEffect(() => {
+    // If cache is already filled (navigated back), skip
+    if (STATIC_PROPERTIES.length > 0) {
+      setProperties(STATIC_PROPERTIES);
+      setLoading(false);
+      return;
+    }
     loadProperties().then((props) => {
       if (props.length > 0) setProperties(props);
+      setLoading(false);
     });
   }, []);
 
@@ -98,8 +106,19 @@ export default function HomePage() {
 
       {/* ── City sections (no filter) / Property grid (filtered) ── */}
       <main className="flex-1 w-full">
-        {activeCategory === null ? (
-          /* Airbnb-style city sections */
+        {loading ? (
+          <div className="max-w-7xl mx-auto px-4 md:px-8 lg:px-12 py-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-8">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="animate-pulse">
+                  <div className="aspect-square rounded-xl bg-zinc-200 mb-3" />
+                  <div className="h-4 bg-zinc-200 rounded w-3/4 mb-2" />
+                  <div className="h-3 bg-zinc-100 rounded w-1/2" />
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : activeCategory === null ? (
           <CitySections properties={properties} />
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 gap-4 text-center">

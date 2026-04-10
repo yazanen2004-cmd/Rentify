@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import PropertyCard from "@/components/PropertyCard";
 import { STATIC_PROPERTIES } from "@/lib/properties";
 import { useAppStore } from "@/store/useAppStore";
+import CityHero from "@/components/CityHero";
 
 const CITIES = ["Amman", "Irbid", "Zarqa", "Aqaba", "Madaba", "Salt", "Dead Sea", "Ajloun", "Balqa", "Jerash"];
 const CITIES_AR: Record<string, string> = { Amman:"عمان", Irbid:"إربد", Zarqa:"الزرقاء", Aqaba:"العقبة", Madaba:"مادبا", Salt:"السلط", "Dead Sea":"البحر الميت", Ajloun:"عجلون", Balqa:"البلقاء", Jerash:"جرش" };
@@ -238,15 +239,22 @@ function SearchPageInner() {
     <div className="min-h-screen flex flex-col bg-[#fcf9f8]">
       <Navbar searchBar={false} />
 
+      {/* City hero section */}
+      {selectedCity && (
+        <CityHero cityName={selectedCity} lang={lang} propertyCount={filtered.length} />
+      )}
+
       <main className="max-w-7xl mx-auto px-4 md:px-8 lg:px-12 py-8 flex-1 w-full">
 
-        {/* Header */}
-        <div className="mb-6">
-          <h1 className="text-3xl font-extrabold tracking-tight" style={{ fontFamily: "var(--font-headline)" }}>
-            {t("Search Properties", "البحث عن عقارات")}
-          </h1>
-          <p className="text-zinc-500 mt-1">{t("Over 1,000 places in Jordan", "أكثر من 1000 مكان في الأردن")}</p>
-        </div>
+        {/* Header (hide if city hero is showing) */}
+        {!selectedCity && (
+          <div className="mb-6">
+            <h1 className="text-3xl font-extrabold tracking-tight" style={{ fontFamily: "var(--font-headline)" }}>
+              {t("Search Properties", "البحث عن عقارات")}
+            </h1>
+            <p className="text-zinc-500 mt-1">{t("Over 1,000 places in Jordan", "أكثر من 1000 مكان في الأردن")}</p>
+          </div>
+        )}
 
         {/* ── AI Chatbot button ────────────────────────────────── */}
         <div className="mb-5">
@@ -351,10 +359,32 @@ function SearchPageInner() {
 
         {/* Grid */}
         {filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-24 gap-4 text-center">
-            <span className="material-symbols-outlined text-5xl text-zinc-300">search_off</span>
-            <p className="font-bold text-xl text-zinc-500" style={{ fontFamily: "var(--font-headline)" }}>{t("No properties match your search", "لا توجد نتائج")}</p>
-            <button onClick={clearFilters} className="underline text-sm text-zinc-500 hover:text-zinc-900">{t("Clear filters", "مسح الفلاتر")}</button>
+          <div className="flex flex-col items-center justify-center py-24 gap-5 text-center">
+            <span className="material-symbols-outlined text-6xl text-zinc-200" style={{ fontVariationSettings: "'FILL' 1" }}>add_home</span>
+            <div>
+              <p className="font-bold text-xl text-zinc-600 mb-1" style={{ fontFamily: "var(--font-headline)" }}>
+                {selectedCity
+                  ? t(`No stays in ${selectedCity} yet`, `لا توجد إقامات في ${selectedCity} بعد`)
+                  : t("No properties match your search", "لا توجد نتائج")}
+              </p>
+              <p className="text-sm text-zinc-400">
+                {selectedCity
+                  ? t(`Be the first to list your property in ${selectedCity}`, `كن أول من يعرض عقاره في ${selectedCity}`)
+                  : t("Try adjusting your filters", "حاول تعديل الفلاتر")}
+              </p>
+            </div>
+            <div className="flex items-center gap-3 mt-2">
+              {selectedCity && (
+                <a
+                  href="/add"
+                  className="bg-[#ba0036] text-white text-sm font-bold px-6 py-3 rounded-xl hover:bg-[#920029] transition-colors"
+                  style={{ fontFamily: "var(--font-headline)" }}
+                >
+                  {t("List your property", "أعلن عقارك")}
+                </a>
+              )}
+              <button onClick={clearFilters} className="text-sm text-zinc-500 hover:text-zinc-900 underline underline-offset-2">{t("Clear filters", "مسح الفلاتر")}</button>
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-x-6 gap-y-10">

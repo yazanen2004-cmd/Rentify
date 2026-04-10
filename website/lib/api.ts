@@ -17,9 +17,12 @@ export function getApiBase() {
 /** Build a full image URL from a relative path */
 export function getImageUrl(path: string | null | undefined): string {
   if (!path) return "";
-  if (path.startsWith("http") || path.startsWith("data:")) return path;
+  if (path.startsWith("data:")) return path;
+  // Fix tiny Unsplash URLs (w=150) to use proper size
+  if (path.startsWith("http")) {
+    return path.replace(/[?&]w=150\b/, (m) => m.replace("150", "600"));
+  }
   // Relative path like /uploads/property-1.jpg — prefix with API base
-  // On client side, use localhost:5000. On server side, use internal URL.
   const clientBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
   return `${clientBase}${path}`;
 }

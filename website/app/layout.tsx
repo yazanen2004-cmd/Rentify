@@ -35,6 +35,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className="light h-full">
       <head>
+        <link rel="preconnect" href="http://localhost:5000" />
+        <link rel="dns-prefetch" href="http://localhost:5000" />
+        <link rel="preconnect" href="https://images.unsplash.com" />
+        <link rel="preload" href="http://localhost:5000/api/public/properties" as="fetch" crossOrigin="anonymous" />
         <link
           rel="preconnect"
           href="https://fonts.googleapis.com"

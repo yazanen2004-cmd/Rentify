@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useMemo, memo, useState, useEffect } from "react";
+import { useRef, useMemo, memo, useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import PropertyCard from "./PropertyCard";
@@ -42,7 +42,26 @@ function getCityImage(city: CityData): string {
   return FALLBACK_IMAGES[city.name] || "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80";
 }
 
-/* ── City carousel config (only cities with listings) ───────────── */
+/* ── City subtitles ───────────────────────────────────────────────── */
+const CITY_SUBTITLES: Record<string, { en: string; ar: string }> = {
+  Amman: { en: "Jordan's vibrant capital", ar: "عاصمة الأردن النابضة بالحياة" },
+  Aqaba: { en: "Jordan's coastal paradise", ar: "جنة الأردن الساحلية" },
+  Irbid: { en: "The bride of the north", ar: "عروس الشمال" },
+  "Dead Sea": { en: "The lowest point on Earth", ar: "أخفض نقطة على الأرض" },
+  Jerash: { en: "Ancient Roman city", ar: "مدينة رومانية قديمة" },
+  Madaba: { en: "City of mosaics", ar: "مدينة الفسيفساء" },
+  Salt: { en: "UNESCO World Heritage city", ar: "مدينة التراث العالمي" },
+  Ajloun: { en: "Green highlands and castles", ar: "مرتفعات خضراء وقلاع" },
+  Karak: { en: "Historic crusader castle town", ar: "مدينة القلعة الصليبية التاريخية" },
+  Zarqa: { en: "Jordan's industrial heart", ar: "قلب الأردن الصناعي" },
+  "Wadi Rum": { en: "Valley of the Moon", ar: "وادي القمر" },
+  Petra: { en: "Rose-red wonder of the world", ar: "أعجوبة العالم الوردية" },
+  "Ma'an": { en: "Gateway to Petra", ar: "بوابة البتراء" },
+  Tafilah: { en: "Dana nature reserve region", ar: "منطقة محمية ضانا" },
+  Mafraq: { en: "Eastern desert gateway", ar: "بوابة الصحراء الشرقية" },
+};
+
+/* ── Legacy config for backward compat ─────────────────────────── */
 const CITY_CONFIG = [
   {
     key: "Amman",
@@ -99,13 +118,15 @@ const DestinationCard = memo(function DestinationCard({
 
   return (
     <Link
-      href={`/?city=${city.name}`}
+      href={`/search?city=${encodeURIComponent(city.name)}`}
       className="group relative rounded-2xl overflow-hidden shrink-0 w-52 cursor-pointer block"
       style={{ height: 176 }}
     >
       <img
         src={imgSrc}
         alt={city.name}
+        loading="lazy"
+        decoding="async"
         className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
       />
       {/* Gradient overlay */}
@@ -169,7 +190,7 @@ const CityRow = memo(function CityRow({
           <p className="text-sm text-zinc-500 mt-1">{t(config.subtitleEn, config.subtitleAr)}</p>
         </div>
         <Link
-          href={`/?city=${config.key}`}
+          href={`/search?city=${encodeURIComponent(config.key)}`}
           className="shrink-0 text-sm font-semibold text-zinc-700 underline underline-offset-2 hover:text-zinc-900 transition-colors"
           style={{ fontFamily: "var(--font-headline)" }}
         >
@@ -186,8 +207,102 @@ const CityRow = memo(function CityRow({
           <span className="material-symbols-outlined text-zinc-800 text-xl leading-none">chevron_left</span>
         </button>
 
-        <div ref={scrollRef} className="flex gap-5 overflow-x-auto hide-scrollbar pb-2 scroll-smooth">
-          {properties.map((p) => (
+        <div ref={scrollRef} className="flex gap-5 overflow-x-auto hide-scrollbar pb-2">
+          {properties.slice(0, 10).map((p) => (
+            <div key={p.id} className="w-64 shrink-0">
+              <PropertyCard property={p} />
+            </div>
+          ))}
+        </div>
+
+        <button
+          onClick={() => scroll("right")}
+          aria-label="Scroll right"
+          className="absolute right-0 top-1/3 -translate-y-1/2 translate-x-5 z-10 bg-white rounded-full shadow-lg w-10 h-10 flex items-center justify-center border border-zinc-200 hover:shadow-xl hover:scale-105 active:scale-95 transition-all opacity-0 group-hover/carousel:opacity-100"
+        >
+          <span className="material-symbols-outlined text-zinc-800 text-xl leading-none">chevron_right</span>
+        </button>
+      </div>
+    </section>
+  );
+});
+
+/* ── Lazy render wrapper — only renders children when near viewport */
+function LazySection({ children, height = 300 }: { children: React.ReactNode; height?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (!ref.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) { setVisible(true); observer.disconnect(); } },
+      { rootMargin: "200px" }
+    );
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+
+  return <div ref={ref}>{visible ? children : <div style={{ height }} />}</div>;
+}
+
+/* ── Dynamic city row (works for any city) ───────────────────────── */
+const DynamicCityRow = memo(function DynamicCityRow({
+  cityName,
+  cityNameAr,
+  subtitleEn,
+  subtitleAr,
+  properties,
+  lang,
+}: {
+  cityName: string;
+  cityNameAr: string;
+  subtitleEn: string;
+  subtitleAr: string;
+  properties: Property[];
+  lang: string;
+}) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const t = (en: string, ar: string) => (lang === "ar" ? ar : en);
+
+  const scroll = (dir: "left" | "right") => {
+    if (!scrollRef.current) return;
+    scrollRef.current.scrollBy({ left: dir === "left" ? -320 : 320, behavior: "smooth" });
+  };
+
+  return (
+    <section className="mb-16">
+      <div className="flex items-end justify-between mb-5">
+        <div>
+          <h2
+            className="text-2xl font-bold text-zinc-900 leading-tight"
+            style={{ fontFamily: "var(--font-headline)" }}
+          >
+            {t(`Stays in ${cityName}`, `إقامات في ${cityNameAr}`)}
+          </h2>
+          {subtitleEn && <p className="text-sm text-zinc-500 mt-1">{t(subtitleEn, subtitleAr)}</p>}
+        </div>
+        {properties.length > 0 && (
+          <Link
+            href={`/search?city=${encodeURIComponent(cityName)}`}
+            className="shrink-0 text-sm font-semibold text-zinc-700 underline underline-offset-2 hover:text-zinc-900 transition-colors"
+            style={{ fontFamily: "var(--font-headline)" }}
+          >
+            {t("Show all", "عرض الكل")} ({properties.length})
+          </Link>
+        )}
+      </div>
+
+      <div className="relative group/carousel">
+        <button
+          onClick={() => scroll("left")}
+          aria-label="Scroll left"
+          className="absolute left-0 top-1/3 -translate-y-1/2 -translate-x-5 z-10 bg-white rounded-full shadow-lg w-10 h-10 flex items-center justify-center border border-zinc-200 hover:shadow-xl hover:scale-105 active:scale-95 transition-all opacity-0 group-hover/carousel:opacity-100"
+        >
+          <span className="material-symbols-outlined text-zinc-800 text-xl leading-none">chevron_left</span>
+        </button>
+
+        <div ref={scrollRef} className="flex gap-5 overflow-x-auto hide-scrollbar pb-2">
+          {properties.slice(0, 10).map((p) => (
             <div key={p.id} className="w-64 shrink-0">
               <PropertyCard property={p} />
             </div>
@@ -228,7 +343,18 @@ export default function CitySections({ properties }: { properties: Property[] })
 
   const scrollExplore = (dir: "left" | "right") => {
     if (!exploreRef.current) return;
-    exploreRef.current.scrollBy({ left: dir === "left" ? -440 : 440, behavior: "smooth" });
+    const el = exploreRef.current;
+    const amount = 700;
+    const target = el.scrollLeft + (dir === "left" ? -amount : amount);
+    const start = el.scrollLeft;
+    const diff = target - start;
+    const startTime = performance.now();
+    const duration = 150;
+    (function frame(now: number) {
+      const t = Math.min((now - startTime) / duration, 1);
+      el.scrollLeft = start + diff * t * (2 - t); // ease-out quad
+      if (t < 1) requestAnimationFrame(frame);
+    })(startTime);
   };
 
   return (
@@ -251,12 +377,12 @@ export default function CitySections({ properties }: { properties: Property[] })
           <button
             onClick={() => scrollExplore("left")}
             aria-label="Scroll left"
-            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-5 z-10 bg-white rounded-full shadow-lg w-10 h-10 flex items-center justify-center border border-zinc-200 hover:shadow-xl hover:scale-105 active:scale-95 transition-all opacity-0 group-hover/explore:opacity-100"
+            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-10 bg-white rounded-full shadow-md w-9 h-9 flex items-center justify-center border border-zinc-200 hover:shadow-lg hover:scale-110 active:scale-90 transition-transform duration-150"
           >
-            <span className="material-symbols-outlined text-zinc-800 text-xl leading-none">chevron_left</span>
+            <span className="material-symbols-outlined text-zinc-800 text-lg leading-none">chevron_left</span>
           </button>
 
-          <div ref={exploreRef} className="flex gap-4 overflow-x-auto hide-scrollbar pb-2 scroll-smooth">
+          <div ref={exploreRef} className="flex gap-4 overflow-x-auto hide-scrollbar pb-2">
             {cities.map((city) => (
               <DestinationCard
                 key={city.name}
@@ -270,18 +396,34 @@ export default function CitySections({ properties }: { properties: Property[] })
           <button
             onClick={() => scrollExplore("right")}
             aria-label="Scroll right"
-            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-5 z-10 bg-white rounded-full shadow-lg w-10 h-10 flex items-center justify-center border border-zinc-200 hover:shadow-xl hover:scale-105 active:scale-95 transition-all opacity-0 group-hover/explore:opacity-100"
+            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-10 bg-white rounded-full shadow-md w-9 h-9 flex items-center justify-center border border-zinc-200 hover:shadow-lg hover:scale-110 active:scale-90 transition-transform duration-150"
           >
-            <span className="material-symbols-outlined text-zinc-800 text-xl leading-none">chevron_right</span>
+            <span className="material-symbols-outlined text-zinc-800 text-lg leading-none">chevron_right</span>
           </button>
         </div>
       </div>
 
-      {/* ── Per-city carousels ────────────────────────────────────── */}
+      {/* ── Per-city carousels (all cities) ──────────────────────── */}
       <div className="py-8">
-        {citiesWithListings.map((cfg) => (
-          <CityRow key={cfg.key} config={cfg} lang={lang} allProperties={properties} />
-        ))}
+        {cities.map((city) => {
+          const cityProperties = properties.filter((p) =>
+            p.location.toLowerCase().includes(city.name.toLowerCase())
+          );
+          if (cityProperties.length === 0) return null;
+          const sub = CITY_SUBTITLES[city.name];
+          return (
+            <LazySection key={city.name}>
+              <DynamicCityRow
+                cityName={city.name}
+                cityNameAr={city.name_ar}
+                subtitleEn={sub?.en || ""}
+                subtitleAr={sub?.ar || ""}
+                properties={cityProperties}
+                lang={lang}
+              />
+            </LazySection>
+          );
+        })}
       </div>
 
     </div>

@@ -1,10 +1,26 @@
 "use client";
 
-import { memo } from "react";
+import { memo, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useAppStore } from "@/store/useAppStore";
 import type { Property } from "@/types";
+
+/* Property image with fade-in on load */
+const PropertyImage = memo(function PropertyImage({ src, alt }: { src: string; alt: string }) {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      onLoad={() => setLoaded(true)}
+      className={`absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-all duration-300 ${
+        loaded ? "opacity-100" : "opacity-0"
+      }`}
+    />
+  );
+});
 
 /* Renders up to 5 stars — filled, half, or empty */
 const Stars = memo(function Stars({ rating, size = 12 }: { rating: number; size?: number }) {
@@ -52,13 +68,7 @@ export default memo(function PropertyCard({ property }: { property: Property }) 
     >
       {/* Image */}
       <div className="aspect-square w-full relative overflow-hidden rounded-xl bg-zinc-200">
-        <Image
-          src={property.img}
-          alt={property.title}
-          fill
-          className="object-cover group-hover:scale-105 transition duration-300"
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-        />
+        <PropertyImage src={property.img} alt={property.title} />
 
         {/* Favourite */}
         <button
