@@ -13,7 +13,8 @@ import {
   ChevronRight,
   LogOut,
   Home,
-  Users
+  Users,
+  ShieldCheck
 } from 'lucide-react';
 import { cn } from '../utils';
 import { useLang } from '../context/LangContext';
@@ -23,6 +24,7 @@ const navItems = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard, path: '/' },
   { id: 'properties', label: 'Properties', icon: Home, path: '/properties' },
   { id: 'users', label: 'Users', icon: Users, path: '/users' },
+  { id: 'verifications', label: 'Verifications', icon: ShieldCheck, path: '/verifications' },
   { id: 'financials', label: 'Financials', icon: Wallet, path: '/financials' },
   { id: 'reservations', label: 'Reservations', icon: CalendarDays, path: '/reservations' },
   { id: 'messages', label: 'Messages', icon: MessageSquare, path: '/messages' },

@@ -193,6 +193,28 @@ const verifyUser = async (req, res) => {
   }
 };
 
+// @desc    Unverify a user
+// @route   PATCH /api/users/:id/unverify
+const unverifyUser = async (req, res) => {
+  try {
+    const userId = parseInt(req.params.id);
+
+    const result = await db.query(
+      `UPDATE users SET is_verified = false WHERE id = $1 RETURNING id, name, email`,
+      [userId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ success: false, error: 'User not found' });
+    }
+
+    res.json({ success: true, data: result.rows[0], message: 'User unverified successfully' });
+  } catch (err) {
+    console.error('Error in unverifyUser:', err);
+    res.status(500).json({ success: false, error: 'Server Error' });
+  }
+};
+
 // @desc    Change user role
 // @route   PATCH /api/users/:id/role
 const changeUserRole = async (req, res) => {
@@ -250,6 +272,29 @@ const deleteUser = async (req, res) => {
   }
 };
 
+// @desc    Admin: update a user's avatar
+// @route   PATCH /api/users/:id/avatar
+const updateUserAvatar = async (req, res) => {
+  try {
+    const userId = parseInt(req.params.id);
+    const { avatar_url } = req.body;
+    if (!avatar_url) {
+      return res.status(400).json({ success: false, error: 'avatar_url is required' });
+    }
+    const result = await db.query(
+      'UPDATE users SET avatar_url = $1 WHERE id = $2 RETURNING id, name, email, avatar_url',
+      [avatar_url, userId]
+    );
+    if (result.rows.length === 0) {
+      return res.status(404).json({ success: false, error: 'User not found' });
+    }
+    res.json({ success: true, data: result.rows[0] });
+  } catch (err) {
+    console.error('Error in updateUserAvatar:', err);
+    res.status(500).json({ success: false, error: 'Server Error' });
+  }
+};
+
 module.exports = {
   getUserProfile,
   getAllUsers,
@@ -257,5 +302,7 @@ module.exports = {
   unbanUser,
   verifyUser,
   changeUserRole,
-  deleteUser
+  deleteUser,
+  updateUserAvatar,
+  unverifyUser
 };

@@ -2,7 +2,8 @@ const multer = require('multer');
 const path = require('path');
 const crypto = require('crypto');
 const db = require('../config/db');
-const { moderateImages } = require('../middleware/imageModeration');
+const fs = require('fs');
+const { moderateImages, analyzeAvatar } = require('../middleware/imageModeration');
 
 // Configure multer storage — saves to /public/uploads/ with unique filenames
 const storage = multer.diskStorage({
@@ -111,4 +112,32 @@ const uploadPropertyImages = [
   },
 ];
 
-module.exports = { uploadSingle, uploadMultiple, uploadPropertyImages };
+// @desc    Upload avatar with face/real-photo validation
+// @route   POST /api/upload/avatar
+const uploadAvatar = [
+  upload.single('image'),
+  async (req, res) => {
+    if (!req.file) {
+      return res.status(400).json({ success: false, error: 'No image file provided' });
+    }
+
+    // Only validate JPEG/PNG (models need these formats)
+    if (req.file.mimetype === 'image/jpeg' || req.file.mimetype === 'image/png') {
+      try {
+        const result = await analyzeAvatar(req.file.path, req.file.mimetype);
+        if (!result.allowed) {
+          try { fs.unlinkSync(req.file.path); } catch {}
+          return res.status(400).json({ success: false, error: result.reason, moderation: true });
+        }
+      } catch (err) {
+        console.error('[Avatar Moderation] Error:', err.message);
+        // Fail open
+      }
+    }
+
+    const url = `/uploads/${req.file.filename}`;
+    res.status(201).json({ success: true, data: { url, filename: req.file.filename } });
+  },
+];
+
+module.exports = { uploadSingle, uploadMultiple, uploadPropertyImages, uploadAvatar };

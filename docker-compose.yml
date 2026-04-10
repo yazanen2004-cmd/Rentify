@@ -14,7 +14,7 @@ services:
     environment:
       DB_USER: postgres
       DB_PASSWORD: password
-      DB_HOST: rentify_db
+      DB_HOST: host.docker.internal
       DB_PORT: 5432
       DB_NAME: rentify_db
       PORT: 5000

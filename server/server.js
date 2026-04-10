@@ -15,6 +15,7 @@ const settingsRoutes = require('./routes/settingsRoutes');
 const usersRoutes = require('./routes/usersRoutes');
 const uploadRoutes = require('./routes/uploadRoutes');
 const publicRoutes = require('./routes/publicRoutes');
+const verificationRoutes = require('./routes/verificationRoutes');
 
 const app = express();
 
@@ -44,6 +45,7 @@ app.use('/api/settings', settingsRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/public', publicRoutes);
+app.use('/api/verification', verificationRoutes);
 
 // Health Check Route
 app.get('/', (req, res) => {

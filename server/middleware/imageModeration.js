@@ -1,12 +1,14 @@
 const tf = require('@tensorflow/tfjs');
 const nsfw = require('nsfwjs');
 const mobilenet = require('@tensorflow-models/mobilenet');
+const blazeface = require('@tensorflow-models/blazeface');
 const fs = require('fs');
 const jpeg = require('jpeg-js');
 const { PNG } = require('pngjs');
 
 let nsfwModel = null;
 let mobileNetModel = null;
+let faceModel = null;
 let modelsReady = false;
 
 // Property-related labels that MobileNet might detect
@@ -83,6 +85,11 @@ async function loadModels() {
       console.log('[Moderation] Loading MobileNet model...');
       mobileNetModel = await mobilenet.load({ version: 2, alpha: 0.5 }); // smaller/faster variant
       console.log('[Moderation] MobileNet model loaded.');
+    }
+    if (!faceModel) {
+      console.log('[Moderation] Loading BlazeFace model...');
+      faceModel = await blazeface.load();
+      console.log('[Moderation] BlazeFace model loaded.');
     }
     modelsReady = true;
   } catch (err) {
@@ -183,7 +190,53 @@ async function moderateImages(req, res, next) {
   }
 }
 
+/**
+ * Analyze an avatar image: reject drawings/anime/cartoons and explicit content.
+ * Returns { allowed, reason }.
+ */
+async function analyzeAvatar(filePath, mimetype) {
+  await loadModels();
+
+  if (!modelsReady) {
+    return { allowed: true, reason: 'Moderation unavailable' };
+  }
+
+  const imageBuffer = fs.readFileSync(filePath);
+  const imageTensor = decodeImage(imageBuffer, mimetype);
+
+  try {
+    const nsfwPredictions = await nsfwModel.classify(imageTensor);
+    const scores = {};
+    for (const pred of nsfwPredictions) {
+      scores[pred.className] = pred.probability;
+    }
+
+    console.log('[Avatar Moderation] NSFW scores:', JSON.stringify(scores));
+
+    if ((scores['Porn'] || 0) > 0.3 || (scores['Hentai'] || 0) > 0.3) {
+      return { allowed: false, reason: 'Image contains explicit content.' };
+    }
+    if ((scores['Sexy'] || 0) > 0.5) {
+      return { allowed: false, reason: 'Image contains inappropriate content.' };
+    }
+    if ((scores['Drawing'] || 0) > 0.3) {
+      return { allowed: false, reason: 'Please upload a real photo of yourself, not a drawing or cartoon.' };
+    }
+
+    // Face detection — require a human face
+    const faces = await faceModel.estimateFaces(imageTensor, false);
+    console.log('[Avatar Moderation] Faces detected:', faces.length);
+    if (faces.length === 0) {
+      return { allowed: false, reason: 'No face detected. Please upload a clear photo of yourself.' };
+    }
+
+    return { allowed: true };
+  } finally {
+    imageTensor.dispose();
+  }
+}
+
 // Pre-load models at startup
 loadModels().catch(() => {});
 
-module.exports = { moderateImages, analyzeImage };
+module.exports = { moderateImages, analyzeImage, analyzeAvatar };

@@ -1,11 +1,12 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import Cropper from 'react-easy-crop';
 import {
   Users, Search, Filter, ChevronLeft, ChevronRight, Eye, Ban,
   CheckCircle2, Shield, Trash2, UserX, UserCheck, Crown,
-  Mail, Phone, Calendar, Home, CalendarDays, ChevronDown, ArrowLeft
+  Mail, Phone, Calendar, Home, CalendarDays, ChevronDown, ArrowLeft, Camera, XCircle
 } from 'lucide-react';
 import { useLang } from '../context/LangContext';
 
@@ -39,6 +40,13 @@ export default function UserManagement() {
   const [roleDropdown, setRoleDropdown] = useState(null);
   const [banModal, setBanModal] = useState(null);
   const [banReason, setBanReason] = useState('');
+  const avatarInputRef = useRef(null);
+  const [avatarUploadId, setAvatarUploadId] = useState(null);
+  const [cropImage, setCropImage] = useState(null);
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
+  const [savingAvatar, setSavingAvatar] = useState(false);
 
   const fetchUsers = useCallback(async () => {
     try {
@@ -114,6 +122,20 @@ export default function UserManagement() {
     }
   };
 
+  const handleUnverify = async (userId) => {
+    setUpdating(userId);
+    try {
+      await axios.patch(BASE_URL + '/api/users/' + userId + '/unverify');
+      setUsers(prev => prev.map(u => u.id === userId ? { ...u, is_verified: false } : u));
+      setStats(prev => ({ ...prev, verified: Math.max(0, Number(prev.verified) - 1) }));
+      toast.success('User unverified');
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Failed to unverify user');
+    } finally {
+      setUpdating(null);
+    }
+  };
+
   const handleRoleChange = async (userId, newRole) => {
     setUpdating(userId);
     setRoleDropdown(null);
@@ -125,6 +147,69 @@ export default function UserManagement() {
       toast.error(err.response?.data?.error || 'Failed to change role');
     } finally {
       setUpdating(null);
+    }
+  };
+
+  const handleFileSelect = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Image must be less than 5MB');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => setCropImage(reader.result);
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  function getCroppedImg(imageSrc, pixelCrop) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = pixelCrop.width;
+        canvas.height = pixelCrop.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(
+          img,
+          pixelCrop.x, pixelCrop.y, pixelCrop.width, pixelCrop.height,
+          0, 0, pixelCrop.width, pixelCrop.height
+        );
+        canvas.toBlob((blob) => {
+          if (blob) resolve(blob);
+          else reject(new Error('Canvas toBlob failed'));
+        }, 'image/jpeg', 0.92);
+      };
+      img.onerror = reject;
+      img.src = imageSrc;
+    });
+  }
+
+  const handleCropSave = async () => {
+    if (!cropImage || !croppedAreaPixels || !avatarUploadId) return;
+    const userId = avatarUploadId;
+    setSavingAvatar(true);
+    try {
+      const croppedBlob = await getCroppedImg(cropImage, croppedAreaPixels);
+      const formData = new FormData();
+      formData.append('image', croppedBlob, 'avatar.jpg');
+      const uploadRes = await axios.post(BASE_URL + '/api/upload', formData);
+      if (uploadRes.data.success) {
+        const avatarUrl = uploadRes.data.data.url;
+        await axios.patch(BASE_URL + '/api/users/' + userId + '/avatar', { avatar_url: avatarUrl });
+        setUsers(prev => prev.map(u => u.id === userId ? { ...u, avatar_url: avatarUrl } : u));
+        toast.success('Avatar updated');
+      }
+      setCropImage(null);
+      setCrop({ x: 0, y: 0 });
+      setZoom(1);
+      setAvatarUploadId(null);
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Failed to upload avatar');
+    } finally {
+      setSavingAvatar(false);
     }
   };
 
@@ -384,8 +469,18 @@ export default function UserManagement() {
                       <div className="flex items-center gap-2 flex-wrap mt-3 pt-3 border-t border-zinc-100 dark:border-zinc-700">
                         <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500 me-1">Actions</span>
 
-                        {/* Verify */}
-                        {!user.is_verified && (
+                        {/* Change Avatar */}
+                        <button
+                          onClick={() => { setAvatarUploadId(user.id); avatarInputRef.current?.click(); }}
+                          disabled={updating === user.id}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-violet-50 text-violet-600 hover:bg-violet-100 border border-violet-200 transition-colors disabled:opacity-50"
+                        >
+                          <Camera className="w-3.5 h-3.5" />
+                          Change Avatar
+                        </button>
+
+                        {/* Verify / Unverify */}
+                        {!user.is_verified ? (
                           <button
                             onClick={() => handleVerify(user.id)}
                             disabled={updating === user.id}
@@ -393,6 +488,15 @@ export default function UserManagement() {
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             Verify
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => handleUnverify(user.id)}
+                            disabled={updating === user.id}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-orange-50 text-orange-600 hover:bg-orange-100 border border-orange-200 transition-colors disabled:opacity-50"
+                          >
+                            <XCircle className="w-3.5 h-3.5" />
+                            Unverify
                           </button>
                         )}
 
@@ -508,6 +612,70 @@ export default function UserManagement() {
               className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-600 hover:bg-zinc-50 dark:hover:bg-zinc-700/50 disabled:opacity-30">
               <ChevronRight className="w-4 h-4" />
             </button>
+          </div>
+        )}
+        {/* Hidden file input for avatar upload */}
+        <input
+          ref={avatarInputRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={handleFileSelect}
+        />
+
+        {/* Crop Avatar Modal */}
+        {cropImage && (
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+            <div className="bg-white dark:bg-[#161927] rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl border border-zinc-200 dark:border-zinc-700">
+              <div className="p-5 border-b border-zinc-200 dark:border-zinc-700 flex justify-between items-center">
+                <h3 className="text-lg font-bold text-zinc-900 dark:text-white">Adjust Photo</h3>
+                <button
+                  onClick={() => { setCropImage(null); setCrop({ x: 0, y: 0 }); setZoom(1); setAvatarUploadId(null); }}
+                  className="w-8 h-8 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-700 flex items-center justify-center text-zinc-500"
+                >
+                  ✕
+                </button>
+              </div>
+              <div className="relative w-full" style={{ height: 350 }}>
+                <Cropper
+                  image={cropImage}
+                  crop={crop}
+                  zoom={zoom}
+                  aspect={1}
+                  cropShape="round"
+                  showGrid={false}
+                  onCropChange={setCrop}
+                  onZoomChange={setZoom}
+                  onCropComplete={(_, pixels) => setCroppedAreaPixels(pixels)}
+                />
+              </div>
+              <div className="px-6 pt-4 pb-2">
+                <input
+                  type="range"
+                  min={1}
+                  max={3}
+                  step={0.05}
+                  value={zoom}
+                  onChange={(e) => setZoom(Number(e.target.value))}
+                  className="w-full accent-indigo-600 h-1"
+                />
+              </div>
+              <div className="p-5 flex gap-3">
+                <button
+                  onClick={() => { setCropImage(null); setCrop({ x: 0, y: 0 }); setZoom(1); setAvatarUploadId(null); }}
+                  className="flex-1 px-6 py-2.5 rounded-xl font-bold border border-zinc-300 dark:border-zinc-600 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors text-sm"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleCropSave}
+                  disabled={savingAvatar}
+                  className="flex-1 px-6 py-2.5 rounded-xl font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors disabled:opacity-50 text-sm"
+                >
+                  {savingAvatar ? 'Saving...' : 'Save'}
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </div>

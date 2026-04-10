@@ -21,6 +21,7 @@ const Settings = lazy(() => import('./pages/Settings'));
 const UserProfile = lazy(() => import('./pages/UserProfile'));
 const PropertyView = lazy(() => import('./pages/PropertyView'));
 const PropertyEdit = lazy(() => import('./pages/PropertyEdit'));
+const Verifications = lazy(() => import('./pages/Verifications'));
 
 function PageFallback() {
   return (
@@ -58,6 +59,7 @@ export default function App() {
                     <Route path="/" element={<DashboardOverview />} />
                     <Route path="/properties" element={<PropertyManagement />} />
                     <Route path="/users" element={<UserManagement />} />
+                    <Route path="/verifications" element={<Verifications />} />
                     <Route path="/financials" element={<FinancialManagement />} />
                     <Route path="/reservations" element={<ReservationsManagement />} />
                     <Route path="/messages" element={<Messages />} />

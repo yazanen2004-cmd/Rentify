@@ -67,7 +67,7 @@ export default function GlobalEffects() {
     function spawnLogoSparkles() {
       if (document.hidden) return; // skip when tab is not visible
       const icon = document.querySelector(
-        ".rf-logo-icon, .rf-li-home, header .material-symbols-outlined"
+        ".rf-logo-icon, .rf-li-home, header .rf-logo-link .material-symbols-outlined"
       );
       if (!icon) return;
       const r = icon.getBoundingClientRect();
