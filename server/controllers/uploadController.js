@@ -15,20 +15,23 @@ const storage = multer.diskStorage({
   },
 });
 
-// File filter — only accept images
+// File filter — accept images and videos
 const fileFilter = (req, file, cb) => {
-  const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+  const allowed = [
+    'image/jpeg', 'image/png', 'image/webp', 'image/avif',
+    'video/mp4', 'video/webm', 'video/quicktime',
+  ];
   if (allowed.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error('Only JPEG, PNG, WebP, and AVIF images are allowed'), false);
+    cb(new Error('Only JPEG, PNG, WebP, AVIF images and MP4, WebM, MOV videos are allowed'), false);
   }
 };
 
 const upload = multer({
   storage,
   fileFilter,
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB max per file
+  limits: { fileSize: 50 * 1024 * 1024 }, // 50MB max per file (videos can be large)
 });
 
 // @desc    Upload a single image

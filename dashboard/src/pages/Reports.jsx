@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import toast from 'react-hot-toast';
-import { ShieldAlert, CheckCircle2, XCircle, Clock, Filter, ChevronLeft, ChevronRight, Eye, Ban, MailWarning, MessageSquareWarning, Flag, Trash2, AlertTriangle, UserX } from 'lucide-react';
+import { ArrowLeft, ShieldAlert, CheckCircle2, XCircle, Clock, Filter, ChevronLeft, ChevronRight, Eye, Ban, MailWarning, MessageSquareWarning, Flag, Trash2, AlertTriangle, UserX } from 'lucide-react';
+import { useLang } from '../context/LangContext';
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
@@ -29,6 +31,8 @@ function timeAgo(d) {
 }
 
 export default function Reports() {
+  const navigate = useNavigate();
+  const { t } = useLang();
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [total, setTotal] = useState(0);
@@ -122,20 +126,21 @@ export default function Reports() {
   }, [reports]);
 
   return (
-    <div className="min-h-screen bg-[#fcf9f8] p-6 md:p-8 font-sans text-slate-800">
+    <div className="min-h-screen bg-[#f4f6fb] dark:bg-[#0f1117] p-6 md:p-8 font-sans text-slate-800 dark:text-zinc-100">
       <div className="max-w-7xl mx-auto space-y-6">
 
         {/* Header */}
         <div>
           <div className="flex items-center gap-3 mb-1">
-            <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
+            <button onClick={() => navigate(-1)} className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-700/50 text-slate-400 dark:text-zinc-500 hover:text-slate-700 dark:hover:text-zinc-200 transition-colors"><ArrowLeft className="w-5 h-5" /></button>
+            <div className="w-10 h-10 rounded-xl bg-red-50 dark:bg-red-900/30 flex items-center justify-center">
               <ShieldAlert className="w-5 h-5 text-red-600" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                Message Reports
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                {t('Message Reports')}
               </h1>
-              <p className="text-slate-500 text-sm">Review flagged messages and take action.</p>
+              <p className="text-slate-500 dark:text-slate-400 text-sm">{t('Review flagged messages and take action.')}</p>
             </div>
           </div>
         </div>
@@ -143,13 +148,13 @@ export default function Reports() {
         {/* Stat cards */}
         <div className="grid grid-cols-3 gap-3">
           {Object.entries(STATUS_CFG).map(([key, cfg]) => (
-            <div key={key} className={`flex items-center gap-3 p-3.5 rounded-xl border ${cfg.border} bg-white`}>
+            <div key={key} className={`flex items-center gap-3 p-3.5 rounded-xl border ${cfg.border} dark:border-zinc-700/60 bg-white dark:bg-[#161927]`}>
               <div className={`w-9 h-9 rounded-lg ${cfg.bg} flex items-center justify-center`}>
                 <cfg.Icon className={`w-4 h-4 ${cfg.color}`} />
               </div>
               <div>
-                <p className="text-xl font-bold text-slate-900">{counts[key]}</p>
-                <p className="text-[11px] text-slate-500 font-medium">{cfg.label}</p>
+                <p className="text-xl font-bold text-slate-900 dark:text-white">{counts[key]}</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">{cfg.label}</p>
               </div>
             </div>
           ))}
@@ -157,21 +162,21 @@ export default function Reports() {
 
         {/* Filters */}
         <div className="flex items-center gap-2 flex-wrap">
-          <Filter className="w-4 h-4 text-zinc-400" />
+          <Filter className="w-4 h-4 text-zinc-400 dark:text-zinc-500" />
           {['', 'pending', 'reviewed', 'dismissed'].map(f => (
             <button
               key={f}
               onClick={() => { setStatusFilter(f); setPage(1); }}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 statusFilter === f
-                  ? 'bg-slate-900 text-white shadow-sm'
-                  : 'bg-white border border-zinc-200 text-zinc-600 hover:border-zinc-400'
+                  ? 'bg-slate-900 dark:bg-white text-white dark:text-zinc-900 shadow-sm'
+                  : 'bg-white dark:bg-[#161927] border border-zinc-200 dark:border-zinc-600 text-zinc-600 dark:text-zinc-300 hover:border-zinc-400 dark:hover:border-zinc-500'
               }`}
             >
               {f ? STATUS_CFG[f].label : 'All'}
             </button>
           ))}
-          <span className="text-xs text-zinc-400 ms-auto">{total} total</span>
+          <span className="text-xs text-zinc-400 dark:text-zinc-500 ms-auto">{total} total</span>
         </div>
 
         {/* List */}
@@ -181,10 +186,10 @@ export default function Reports() {
               <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
             </div>
           ) : reports.length === 0 ? (
-            <div className="text-center py-20 bg-white rounded-2xl border border-zinc-200">
-              <ShieldAlert className="w-12 h-12 text-zinc-200 mx-auto mb-3" />
-              <p className="text-zinc-500 font-semibold">No reports found</p>
-              <p className="text-zinc-400 text-sm mt-1">All clear!</p>
+            <div className="text-center py-20 bg-white dark:bg-[#161927] rounded-2xl border border-zinc-200 dark:border-zinc-700/60">
+              <ShieldAlert className="w-12 h-12 text-zinc-200 dark:text-zinc-600 mx-auto mb-3" />
+              <p className="text-zinc-500 dark:text-zinc-400 font-semibold">No reports found</p>
+              <p className="text-zinc-400 dark:text-zinc-500 text-sm mt-1">All clear!</p>
             </div>
           ) : (
             reports.map(report => {
@@ -195,14 +200,14 @@ export default function Reports() {
               return (
                 <div
                   key={report.id}
-                  className={`bg-white rounded-2xl border transition-all overflow-hidden ${
-                    report.status === 'pending' ? 'border-amber-200/80 ring-1 ring-amber-100' : 'border-zinc-200'
+                  className={`bg-white dark:bg-[#161927] rounded-2xl border transition-all overflow-hidden ${
+                    report.status === 'pending' ? 'border-amber-200/80 dark:border-amber-700/40 ring-1 ring-amber-100 dark:ring-amber-900/30' : 'border-zinc-200 dark:border-zinc-700/60'
                   }`}
                 >
                   {/* Summary row */}
                   <button
                     onClick={() => setExpandedId(isOpen ? null : report.id)}
-                    className="w-full flex items-center gap-3 sm:gap-4 p-4 text-start hover:bg-zinc-50/50 transition-colors"
+                    className="w-full flex items-center gap-3 sm:gap-4 p-4 text-start hover:bg-zinc-50/50 dark:hover:bg-zinc-700/30 transition-colors"
                   >
                     <div className={`w-10 h-10 rounded-xl ${reason.bg} flex items-center justify-center shrink-0`}>
                       <reason.Icon className={`w-5 h-5 ${reason.color}`} />
@@ -210,11 +215,11 @@ export default function Reports() {
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-sm font-bold">{report.reporter_name}</span>
-                        <span className="text-[11px] text-zinc-400">reported</span>
-                        <span className="text-sm font-bold">{report.sender_name}</span>
+                        <span className="text-sm font-bold dark:text-white">{report.reporter_name}</span>
+                        <span className="text-[11px] text-zinc-400 dark:text-zinc-500">reported</span>
+                        <span className="text-sm font-bold dark:text-white">{report.sender_name}</span>
                       </div>
-                      <p className="text-xs text-zinc-500 truncate mt-0.5 max-w-md">
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5 max-w-md">
                         &ldquo;{report.message_content}&rdquo;
                       </p>
                     </div>
@@ -224,29 +229,29 @@ export default function Reports() {
                         <status.Icon className="w-3 h-3" />
                         {status.label}
                       </span>
-                      <span className="text-[11px] text-zinc-400 hidden md:block w-14 text-end">{timeAgo(report.created_at)}</span>
-                      <Eye className={`w-4 h-4 text-zinc-400 transition-transform duration-200 ${isOpen ? 'rotate-90' : ''}`} />
+                      <span className="text-[11px] text-zinc-400 dark:text-zinc-500 hidden md:block w-14 text-end">{timeAgo(report.created_at)}</span>
+                      <Eye className={`w-4 h-4 text-zinc-400 dark:text-zinc-500 transition-transform duration-200 ${isOpen ? 'rotate-90' : ''}`} />
                     </div>
                   </button>
 
                   {/* Expanded panel */}
                   {isOpen && (
-                    <div className="px-4 pb-4 pt-0 border-t border-zinc-100">
+                    <div className="px-4 pb-4 pt-0 border-t border-zinc-100 dark:border-zinc-700">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
                         {/* Message */}
-                        <div className="bg-zinc-50 rounded-xl p-3.5">
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">Reported Message</p>
-                          <div className="bg-white rounded-lg p-3 border border-zinc-100">
-                            <p className="text-sm text-zinc-800 leading-relaxed">&ldquo;{report.message_content}&rdquo;</p>
+                        <div className="bg-zinc-50 dark:bg-zinc-800/50 rounded-xl p-3.5">
+                          <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-2">Reported Message</p>
+                          <div className="bg-white dark:bg-[#161927] rounded-lg p-3 border border-zinc-100 dark:border-zinc-700">
+                            <p className="text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed">&ldquo;{report.message_content}&rdquo;</p>
                           </div>
-                          <p className="text-[10px] text-zinc-400 mt-2">
+                          <p className="text-[10px] text-zinc-400 dark:text-zinc-500 mt-2">
                             By <b>{report.sender_name}</b> ({report.sender_email}) &middot; {new Date(report.message_date).toLocaleString()}
                           </p>
                         </div>
 
                         {/* Report info */}
-                        <div className="bg-zinc-50 rounded-xl p-3.5">
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">Report Info</p>
+                        <div className="bg-zinc-50 dark:bg-zinc-800/50 rounded-xl p-3.5">
+                          <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-2">Report Info</p>
                           <div className="flex items-center gap-2 mb-2">
                             <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold ${reason.bg} ${reason.color}`}>
                               <reason.Icon className="w-3 h-3" />
@@ -258,11 +263,11 @@ export default function Reports() {
                             </span>
                           </div>
                           {report.details ? (
-                            <p className="text-sm text-zinc-700">&ldquo;{report.details}&rdquo;</p>
+                            <p className="text-sm text-zinc-700 dark:text-zinc-300">&ldquo;{report.details}&rdquo;</p>
                           ) : (
-                            <p className="text-sm text-zinc-400 italic">No details provided</p>
+                            <p className="text-sm text-zinc-400 dark:text-zinc-500 italic">No details provided</p>
                           )}
-                          <p className="text-[10px] text-zinc-400 mt-2">
+                          <p className="text-[10px] text-zinc-400 dark:text-zinc-500 mt-2">
                             Reported by <b>{report.reporter_name}</b> ({report.reporter_email}) &middot; {timeAgo(report.created_at)}
                           </p>
                         </div>
@@ -272,12 +277,12 @@ export default function Reports() {
                       <div className="flex flex-col gap-3 mt-3">
                         {/* Moderation actions */}
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 me-1">Actions</span>
+                          <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500 me-1">Actions</span>
 
                           <button
                             onClick={() => deleteMessage(report.id)}
                             disabled={updating === report.id}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 transition-colors disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/50 border border-red-200 dark:border-red-800/50 transition-colors disabled:opacity-50"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                             Delete Message
@@ -286,7 +291,7 @@ export default function Reports() {
                           <button
                             onClick={() => warnUser(report.id)}
                             disabled={updating === report.id}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 transition-colors disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800/50 transition-colors disabled:opacity-50"
                           >
                             <AlertTriangle className="w-3.5 h-3.5" />
                             Warn User
@@ -295,7 +300,7 @@ export default function Reports() {
                           <button
                             onClick={() => banUser(report.id, report.sender_name)}
                             disabled={updating === report.id}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-900 text-white hover:bg-zinc-700 transition-colors disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-900 dark:bg-zinc-200 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50"
                           >
                             <UserX className="w-3.5 h-3.5" />
                             Ban {report.sender_name}
@@ -303,12 +308,12 @@ export default function Reports() {
                         </div>
 
                         {/* Status actions */}
-                        <div className="flex items-center gap-2 justify-end border-t border-zinc-100 pt-3">
+                        <div className="flex items-center gap-2 justify-end border-t border-zinc-100 dark:border-zinc-700 pt-3">
                           {report.status !== 'dismissed' && (
                             <button
                               onClick={() => updateStatus(report.id, 'dismissed')}
                               disabled={updating === report.id}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-500 hover:bg-zinc-100 transition-colors disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-700/50 transition-colors disabled:opacity-50"
                             >
                               <XCircle className="w-3.5 h-3.5" />
                               Dismiss
@@ -328,7 +333,7 @@ export default function Reports() {
                             <button
                               onClick={() => updateStatus(report.id, 'pending')}
                               disabled={updating === report.id}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-700 hover:bg-amber-50 transition-colors disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/30 transition-colors disabled:opacity-50"
                             >
                               <Clock className="w-3.5 h-3.5" />
                               Reopen
@@ -348,12 +353,12 @@ export default function Reports() {
         {totalPages > 1 && (
           <div className="flex items-center justify-center gap-3 pt-2">
             <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
-              className="p-2 rounded-lg border border-zinc-200 hover:bg-zinc-50 disabled:opacity-30">
+              className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-600 hover:bg-zinc-50 dark:hover:bg-zinc-700/50 disabled:opacity-30">
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="text-sm font-semibold text-zinc-500">Page {page} / {totalPages}</span>
+            <span className="text-sm font-semibold text-zinc-500 dark:text-zinc-400">Page {page} / {totalPages}</span>
             <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}
-              className="p-2 rounded-lg border border-zinc-200 hover:bg-zinc-50 disabled:opacity-30">
+              className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-600 hover:bg-zinc-50 dark:hover:bg-zinc-700/50 disabled:opacity-30">
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>

@@ -7,7 +7,7 @@ const getUserProfile = async (req, res) => {
     const userId = parseInt(req.params.id);
 
     const [userResult, propertiesResult, reservationsResult] = await Promise.all([
-      db.query('SELECT id, name, email, role, created_at FROM users WHERE id = $1', [userId]),
+      db.query('SELECT id, name, email, role, avatar_url, created_at FROM users WHERE id = $1', [userId]),
       db.query(`
         SELECT id, title, location_city, property_type, price_per_night, status, image_url
         FROM properties WHERE owner_id = $1 ORDER BY id

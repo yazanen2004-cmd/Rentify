@@ -51,7 +51,9 @@ export default function AddPage() {
   const [started, setStarted] = useState(false);
   const [step, setStep] = useState(0);
   const [isDragOver, setIsDragOver] = useState(false);
+  const [publishing, setPublishing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const mediaFilesRef = useRef<File[]>([]);
   const [form, setForm] = useState({
     type: "",
     location: "",
@@ -116,60 +118,52 @@ export default function AddPage() {
   const prev = () => setStep((s) => Math.max(s - 1, 0));
 
   /**
-   * Handle file selection - convert to base64 for preview/storage
-   * Validates file type, size, and ensures proper data URL format
+   * Handle file selection - supports images and videos
+   * Creates object URLs for preview and stores File objects for upload
    */
   const handleFileSelection = async (files: FileList | null) => {
     if (!files) return;
 
-    // Limit total images to 10 per property
     if (form.images.length >= 10) {
-      alert(t("Maximum 10 images per property.", "الحد الأقصى 10 صور لكل عقار."));
+      alert(t("Maximum 10 files per property.", "الحد الأقصى 10 ملفات لكل عقار."));
       return;
     }
 
-    // Process each selected file
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
 
-      // Validate file is image
-      if (!file.type.startsWith("image/")) {
-        alert(t("Please select only image files.", "يرجى اختيار ملفات صور فقط."));
+      const isImage = file.type.startsWith("image/");
+      const isVideo = file.type.startsWith("video/");
+
+      if (!isImage && !isVideo) {
+        alert(t("Please select image or video files.", "يرجى اختيار ملفات صور أو فيديو."));
         continue;
       }
 
-      // Validate file size (max 5MB per image)
-      if (file.size > 5 * 1024 * 1024) {
-        alert(t("File size must be less than 5MB.", "يجب أن يكون حجم الملف أقل من 5 ميجابايت."));
+      // 5MB for images, 50MB for videos
+      const maxSize = isVideo ? 50 * 1024 * 1024 : 5 * 1024 * 1024;
+      if (file.size > maxSize) {
+        alert(t(
+          isVideo ? "Video must be less than 50MB." : "Image must be less than 5MB.",
+          isVideo ? "يجب أن يكون الفيديو أقل من 50 ميجابايت." : "يجب أن تكون الصورة أقل من 5 ميجابايت."
+        ));
         continue;
       }
 
-      // Check total images limit
       if (form.images.length >= 10) {
-        alert(t("Maximum 10 images per property.", "الحد الأقصى 10 صور لكل عقار."));
+        alert(t("Maximum 10 files per property.", "الحد الأقصى 10 ملفات لكل عقار."));
         break;
       }
 
-      // Convert file to base64 data URL
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const dataUrl = e.target?.result as string;
-        // Verify data URL is valid (starts with data:image/)
-        if (dataUrl && dataUrl.startsWith("data:image/")) {
-          setForm((prevForm) => ({
-            ...prevForm,
-            images: [...prevForm.images, dataUrl],
-          }));
-        } else {
-          console.error("Invalid image data URL format");
-          alert(t("Failed to process image. Please try again.", "فشل معالجة الصورة. حاول مرة أخرى."));
-        }
-      };
-      reader.onerror = () => {
-        console.error("FileReader error");
-        alert(t("Error reading file. Please try again.", "خطأ في قراءة الملف. حاول مرة أخرى."));
-      };
-      reader.readAsDataURL(file);
+      // Store the File object for later upload
+      mediaFilesRef.current = [...mediaFilesRef.current, file];
+
+      // Create a preview URL
+      const previewUrl = URL.createObjectURL(file);
+      setForm((prevForm) => ({
+        ...prevForm,
+        images: [...prevForm.images, previewUrl],
+      }));
     }
   };
 
@@ -216,6 +210,9 @@ export default function AddPage() {
    * Remove image from selected list
    */
   const removeImage = (index: number) => {
+    // Revoke object URL to free memory
+    URL.revokeObjectURL(form.images[index]);
+    mediaFilesRef.current = mediaFilesRef.current.filter((_, i) => i !== index);
     setForm((prevForm) => ({
       ...prevForm,
       images: prevForm.images.filter((_, i) => i !== index),
@@ -229,7 +226,7 @@ export default function AddPage() {
     fileInputRef.current?.click();
   };
 
-  const publish = () => {
+  const publish = async () => {
     // Validate form - all required fields
     if (!form.type) {
       alert(t("Please select property type.", "يرجى اختيار نوع العقار."));
@@ -247,55 +244,86 @@ export default function AddPage() {
       alert(t("Please enter price.", "يرجى إدخال السعر."));
       return;
     }
-    if (form.images.length === 0) {
-      alert(t("Please upload at least one image.", "يرجى تحميل صورة واحدة على الأقل."));
+    if (mediaFilesRef.current.length === 0) {
+      alert(t("Please upload at least one image or video.", "يرجى تحميل صورة أو فيديو واحد على الأقل."));
       return;
     }
 
-    // Validate all images are valid data URLs
-    const validImages = form.images.filter(img => img && img.startsWith("data:image/"));
-    if (validImages.length === 0) {
-      alert(t("No valid images found. Please re-upload images.", "لم يتم العثور على صور صحيحة. يرجى إعادة تحميل الصور."));
-      return;
+    setPublishing(true);
+
+    try {
+      const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+      const token = useAppStore.getState().token || localStorage.getItem("rentify_token");
+
+      // Map period to rent_type
+      const rentTypeMap: Record<string, string> = {
+        "/ month": "monthly",
+        "/ day": "daily",
+        "/ night": "daily",
+      };
+
+      // 1) Create the property
+      const res = await fetch(`${API_BASE}/api/properties`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          title: form.location,
+          type: form.type,
+          price: parseInt(form.price) || 0,
+          location: form.city || form.location,
+          description: form.description,
+          bedrooms: form.beds,
+          bathrooms: form.baths,
+          area: parseInt(form.area) || null,
+          rent_type: rentTypeMap[form.period] || "monthly",
+          amenities: form.amenities.map(id => AMENITIES.find(a => a.id === id)?.label || id),
+          available_from: form.availableFrom || null,
+          available_to: form.availableTo || null,
+          instant_booking: form.instantBooking,
+        }),
+      });
+
+      const json = await res.json();
+      if (!json.success) {
+        alert(json.error || t("Failed to create listing.", "فشل إنشاء العقار."));
+        setPublishing(false);
+        return;
+      }
+
+      const propertyId = json.data.id;
+
+      // 2) Upload media files (images + videos)
+      const formData = new FormData();
+      for (const file of mediaFilesRef.current) {
+        formData.append("images", file, file.name);
+      }
+
+      await fetch(`${API_BASE}/api/upload/property/${propertyId}`, {
+        method: "POST",
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: formData,
+      });
+
+      if (json.data.status === 'Pending Review') {
+        alert(t(
+          "Your property has been submitted and is currently under review. It will go live once approved by an admin.",
+          "تم تقديم عقارك وهو قيد المراجعة حالياً. سيتم نشره بمجرد موافقة المسؤول."
+        ));
+      } else {
+        alert(t("Listing published successfully!", "تم نشر العقار بنجاح!"));
+      }
+      router.push("/");
+    } catch (err) {
+      console.error("Publish error:", err);
+      alert(t("Something went wrong. Please try again.", "حدث خطأ ما. يرجى المحاولة مرة أخرى."));
+    } finally {
+      setPublishing(false);
     }
-
-    // Generate unique property ID
-    const propertyId = `user-property-${Date.now()}-${Math.random().toString(36).substring(7)}`;
-
-    // Create property object with user's details and valid images only
-    const newProperty: UserProperty = {
-      id: propertyId,
-      userId: user.id ?? "",
-      title: form.location,
-      titleAr: form.location,
-      type: form.type,
-      location: form.location,
-      locationAr: form.location,
-      beds: form.beds,
-      baths: form.baths,
-      area: parseInt(form.area) || 0,
-      priceNum: parseInt(form.price) || 0,
-      priceLabel: `${form.price} JOD`, // Format price with currency
-      pricePeriod: form.period,
-      description: form.description,
-      descriptionAr: form.descriptionAr || form.description,
-      images: validImages, // Use only valid images
-      img: validImages[0], // Use first valid image as thumbnail
-      amenities: form.amenities.map(id => AMENITIES.find(a => a.id === id)?.label || id),
-      createdAt: new Date().toISOString(),
-    };
-
-    // Validate that img property is set correctly
-    if (!newProperty.img || !newProperty.img.startsWith("data:image/")) {
-      alert(t("Error: Invalid image format. Please try uploading again.", "خطأ: صيغة صورة غير صحيحة. يرجى محاولة التحميل مرة أخرى."));
-      return;
-    }
-
-    // Save to store
-    addUserProperty(newProperty);
-
-    alert(t("Listing published successfully!", "تم نشر العقار بنجاح!"));
-    router.push("/myown");
   };
 
   return (
@@ -744,7 +772,7 @@ export default function AddPage() {
                   add_photo_alternate
                 </span>
                 <span className="text-sm font-semibold" style={{ color: isDragOver ? "#ba0036" : "#a1a1aa" }}>
-                  {isDragOver ? t("Drop your photos here!", "أفلت صورك هنا!") : t("Drag your photos here", "اسحب صورك هنا")}
+                  {isDragOver ? t("Drop your files here!", "أفلت ملفاتك هنا!") : t("Drag photos or videos here", "اسحب الصور أو الفيديو هنا")}
                 </span>
                 <span className="text-xs mt-1" style={{ color: isDragOver ? "#ba0036" : "#d4d4d8" }}>
                   {t("or click to browse", "أو انقر للتصفح")}
@@ -754,27 +782,36 @@ export default function AddPage() {
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept="image/*"
+                  accept="image/*,video/mp4,video/webm,video/quicktime"
                   multiple
                   onChange={handleInputChange}
                   className="hidden"
-                  aria-label={t("Upload images", "تحميل الصور")}
+                  aria-label={t("Upload images and videos", "تحميل الصور والفيديو")}
                 />
               </div>
 
               {/* Image Previews */}
               {form.images.length > 0 && (
                 <div className="mt-6">
-                  <p className="text-sm font-semibold text-zinc-700 mb-3">{t("Selected images", "الصور المختارة")}:</p>
+                  <p className="text-sm font-semibold text-zinc-700 mb-3">{t("Selected media", "الوسائط المختارة")}:</p>
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                    {form.images.map((image, index) => (
+                    {form.images.map((url, index) => (
                       <div key={index} className="relative group">
                         {/* Thumbnail */}
-                        <img
-                          src={image}
-                          alt={`Preview ${index + 1}`}
-                          className="w-full h-28 object-cover rounded-lg border border-zinc-200 shadow-sm"
-                        />
+                        {mediaFilesRef.current[index]?.type.startsWith("video/") ? (
+                          <div className="relative w-full h-28 rounded-lg border border-zinc-200 shadow-sm overflow-hidden bg-zinc-900">
+                            <video src={url} className="w-full h-full object-cover" muted />
+                            <div className="absolute inset-0 flex items-center justify-center">
+                              <span className="material-symbols-outlined text-white text-3xl drop-shadow-lg" style={{ fontVariationSettings: "'FILL' 1" }}>play_circle</span>
+                            </div>
+                          </div>
+                        ) : (
+                          <img
+                            src={url}
+                            alt={`Preview ${index + 1}`}
+                            className="w-full h-28 object-cover rounded-lg border border-zinc-200 shadow-sm"
+                          />
+                        )}
 
                         {/* Remove Button */}
                         <button
@@ -1025,11 +1062,21 @@ export default function AddPage() {
           ) : (
             <button
               onClick={publish}
-              className="flex items-center gap-2 bg-[#ba0036] text-white rounded-xl px-8 py-3 font-bold text-sm hover:bg-[#920029] transition-colors shadow-lg shadow-red-100 ms-auto"
+              disabled={publishing}
+              className="flex items-center gap-2 bg-[#ba0036] text-white rounded-xl px-8 py-3 font-bold text-sm hover:bg-[#920029] transition-colors shadow-lg shadow-red-100 ms-auto disabled:opacity-60 disabled:cursor-not-allowed"
               style={{ fontFamily: "var(--font-headline)" }}
             >
-              <span className="material-symbols-outlined text-base">publish</span>
-              {t("Publish Listing", "نشر العقار")}
+              {publishing ? (
+                <>
+                  <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  {t("Publishing…", "جارٍ النشر…")}
+                </>
+              ) : (
+                <>
+                  <span className="material-symbols-outlined text-base">publish</span>
+                  {t("Publish Listing", "نشر العقار")}
+                </>
+              )}
             </button>
           )}
         </div>

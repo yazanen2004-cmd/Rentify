@@ -8,7 +8,7 @@ export default function ProtectedRoute() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#fcf9f8] flex items-center justify-center">
+      <div className="min-h-screen bg-[#f4f6fb] dark:bg-[#0f1117] flex items-center justify-center">
         <Loader2 className="w-8 h-8 text-rentify-400 animate-spin" />
       </div>
     );

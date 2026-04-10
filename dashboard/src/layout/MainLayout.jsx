@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import Sidebar from './Sidebar';
 import Header from './Header';
 import { cn } from '../utils';
+import { useLang } from '../context/LangContext';
 
 export default function MainLayout({ children }) {
-  // Auto-collapse sidebar on smaller screens
+  const { isRTL } = useLang();
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   useEffect(() => {
@@ -28,7 +29,7 @@ export default function MainLayout({ children }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#fcf9f8] flex">
+    <div className="min-h-screen bg-[#f4f6fb] dark:bg-[#0f1117] flex" dir={isRTL ? 'rtl' : 'ltr'}>
       <Sidebar isCollapsed={isCollapsed} setIsCollapsed={setIsCollapsed} />
       
       <div 

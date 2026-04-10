@@ -244,13 +244,11 @@ export default function DetailsPage({ params }: { params: Promise<{ id: string }
 
         {/* Interactive Image Gallery with Lightbox */}
         {(() => {
-          // CORE DIRECTIVE: Use ONLY the main image
-          // Get main image and repeat it 5 times for all gallery slots
-          // This ensures consistency and shows only the owner-identified main image
           const mainImage = getMainImage(property);
-          // Always repeat main image 5 times (matching gallery grid: 1 large + 4 small)
-          // This removes external/random placeholder images
-          const galleryImages = [mainImage, mainImage, mainImage, mainImage, mainImage];
+          // Use actual uploaded images, fall back to main image
+          const galleryImages = property.images && property.images.length > 0
+            ? property.images
+            : [mainImage];
 
           return (
             <ImageGalleryLightbox

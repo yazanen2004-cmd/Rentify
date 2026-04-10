@@ -5,7 +5,7 @@
  * 2. Inserts admin account (bcrypt-hashed)
  * 3. Inserts 5 academic team users
  * 4. Generates 100 unique owner accounts with Gmail addresses
- * 5. Inserts 100 realistic properties linked to those owners
+ * 5. Inserts 105 properties (one per user: 5 academic + 100 owners)
  * 6. Inserts system settings
  */
 
@@ -115,9 +115,9 @@ function generateOwnerAccounts(count) {
   return owners;
 }
 
+const _usedTitles = new Set();
 function generateProperties(ownerStartId, count) {
   const properties = [];
-  const usedTitles = new Set();
 
   for (let i = 0; i < count; i++) {
     let title;
@@ -126,8 +126,8 @@ function generateProperties(ownerStartId, count) {
       const type = pick(propertyTypes);
       const feature = pick(propertyFeatures);
       title = `${adj} ${type} ${feature}`;
-    } while (usedTitles.has(title));
-    usedTitles.add(title);
+    } while (_usedTitles.has(title));
+    _usedTitles.add(title);
 
     const city = cities[i % cities.length];
     const type = pick(propertyTypes);
@@ -222,10 +222,15 @@ async function seedDatabase() {
     }
     logMsg(`  - Inserted 100 owner accounts (IDs ${ownerStartId}-${ownerStartId + 99}).`);
 
-    // ── Step 4: Generate 100 properties ──
+    // ── Step 4: Generate 105 properties (one per user) ──
     logMsg('');
-    logMsg('[4/6] Generating 100 realistic properties...');
-    const properties = generateProperties(ownerStartId, 100);
+    logMsg('[4/6] Generating 105 properties (one per user)...');
+
+    // 5 properties for academic team (IDs 1-5)
+    const academicProperties = generateProperties(1, 5);
+    // 100 properties for owner accounts (IDs 6-105)
+    const ownerProperties = generateProperties(ownerStartId, 100);
+    const properties = [...academicProperties, ...ownerProperties];
 
     for (const p of properties) {
       await db.query(
@@ -234,7 +239,7 @@ async function seedDatabase() {
         [p.title, p.description, p.property_type, p.price_per_night, p.max_guests, p.bedrooms, p.location_city, p.status, p.owner_id, p.image_url]
       );
     }
-    logMsg('  - Inserted 100 properties linked to 100 unique owners.');
+    logMsg('  - Inserted 105 properties (5 for academic team + 100 for owners).');
 
     // ── Step 5: Insert system settings ──
     logMsg('');

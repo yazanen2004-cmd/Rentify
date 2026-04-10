@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import {
   Users, Search, Filter, ChevronLeft, ChevronRight, Eye, Ban,
   CheckCircle2, Shield, Trash2, UserX, UserCheck, Crown,
-  Mail, Phone, Calendar, Home, CalendarDays, ChevronDown
+  Mail, Phone, Calendar, Home, CalendarDays, ChevronDown, ArrowLeft
 } from 'lucide-react';
+import { useLang } from '../context/LangContext';
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
@@ -21,6 +23,8 @@ function formatDate(d) {
 }
 
 export default function UserManagement() {
+  const navigate = useNavigate();
+  const { t } = useLang();
   const [users, setUsers] = useState([]);
   const [stats, setStats] = useState({ total: 0, active: 0, banned: 0, verified: 0 });
   const [loading, setLoading] = useState(true);
@@ -140,27 +144,28 @@ export default function UserManagement() {
   };
 
   const statCards = [
-    { key: 'total', label: 'Total Users', value: stats.total, color: 'text-slate-700', bg: 'bg-slate-50', border: 'border-slate-200', Icon: Users },
+    { key: 'total', label: 'Total Users', value: stats.total, color: 'text-slate-700 dark:text-zinc-300', bg: 'bg-slate-50 dark:bg-zinc-800/50', border: 'border-slate-200 dark:border-zinc-700', Icon: Users },
     { key: 'active', label: 'Active', value: stats.active, color: 'text-green-700', bg: 'bg-green-50', border: 'border-green-200', Icon: UserCheck },
     { key: 'banned', label: 'Banned', value: stats.banned, color: 'text-red-700', bg: 'bg-red-50', border: 'border-red-200', Icon: UserX },
     { key: 'verified', label: 'Verified', value: stats.verified, color: 'text-blue-700', bg: 'bg-blue-50', border: 'border-blue-200', Icon: CheckCircle2 },
   ];
 
   return (
-    <div className="min-h-screen bg-[#fcf9f8] p-6 md:p-8 font-sans text-slate-800">
+    <div className="min-h-screen bg-[#f4f6fb] dark:bg-[#0f1117] p-6 md:p-8 font-sans text-slate-800 dark:text-zinc-100">
       <div className="max-w-7xl mx-auto space-y-6">
 
         {/* Header */}
         <div>
           <div className="flex items-center gap-3 mb-1">
+            <button onClick={() => navigate(-1)} className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-700/50 text-slate-400 dark:text-zinc-500 hover:text-slate-700 dark:hover:text-zinc-200 transition-colors"><ArrowLeft className="w-5 h-5" /></button>
             <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center">
               <Users className="w-5 h-5 text-indigo-600" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                User Management
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                {t('User Management')}
               </h1>
-              <p className="text-slate-500 text-sm">Manage users, roles, and account status.</p>
+              <p className="text-slate-500 dark:text-slate-400 text-sm">{t('Manage users, roles, and account status.')}</p>
             </div>
           </div>
         </div>
@@ -168,13 +173,13 @@ export default function UserManagement() {
         {/* Stat cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {statCards.map(card => (
-            <div key={card.key} className={`flex items-center gap-3 p-3.5 rounded-xl border ${card.border} bg-white`}>
+            <div key={card.key} className={`flex items-center gap-3 p-3.5 rounded-xl border ${card.border} bg-white dark:bg-[#161927]`}>
               <div className={`w-9 h-9 rounded-lg ${card.bg} flex items-center justify-center`}>
                 <card.Icon className={`w-4 h-4 ${card.color}`} />
               </div>
               <div>
-                <p className="text-xl font-bold text-slate-900">{card.value}</p>
-                <p className="text-[11px] text-slate-500 font-medium">{card.label}</p>
+                <p className="text-xl font-bold text-slate-900 dark:text-white">{card.value}</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">{card.label}</p>
               </div>
             </div>
           ))}
@@ -189,7 +194,7 @@ export default function UserManagement() {
               value={searchInput}
               onChange={e => setSearchInput(e.target.value)}
               placeholder="Search by name or email..."
-              className="w-full pl-9 pr-4 py-2 rounded-xl border border-zinc-200 bg-white text-sm focus:outline-none focus:border-zinc-400 focus:ring-1 focus:ring-zinc-200 transition-all"
+              className="w-full pl-9 pr-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-600 bg-white dark:bg-zinc-800 text-sm dark:text-zinc-100 dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-400 focus:ring-1 focus:ring-zinc-200 dark:focus:ring-zinc-600 transition-all"
             />
           </div>
 
@@ -202,15 +207,15 @@ export default function UserManagement() {
                 onClick={() => { setRoleFilter(f); setPage(1); }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   roleFilter === f
-                    ? 'bg-slate-900 text-white shadow-sm'
-                    : 'bg-white border border-zinc-200 text-zinc-600 hover:border-zinc-400'
+                    ? 'bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-sm'
+                    : 'bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-600 text-zinc-600 dark:text-zinc-300 hover:border-zinc-400'
                 }`}
               >
                 {f ? ROLE_CFG[f].label : 'All Roles'}
               </button>
             ))}
 
-            <span className="w-px h-5 bg-zinc-200 mx-1 hidden sm:block" />
+            <span className="w-px h-5 bg-zinc-200 dark:bg-zinc-700 mx-1 hidden sm:block" />
 
             {/* Status filter */}
             {['', 'active', 'banned', 'verified'].map(f => (
@@ -219,8 +224,8 @@ export default function UserManagement() {
                 onClick={() => { setStatusFilter(f); setPage(1); }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   statusFilter === f
-                    ? 'bg-slate-900 text-white shadow-sm'
-                    : 'bg-white border border-zinc-200 text-zinc-600 hover:border-zinc-400'
+                    ? 'bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-sm'
+                    : 'bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-600 text-zinc-600 dark:text-zinc-300 hover:border-zinc-400'
                 }`}
               >
                 {f ? f.charAt(0).toUpperCase() + f.slice(1) : 'All Status'}
@@ -238,10 +243,10 @@ export default function UserManagement() {
               <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
             </div>
           ) : users.length === 0 ? (
-            <div className="text-center py-20 bg-white rounded-2xl border border-zinc-200">
-              <Users className="w-12 h-12 text-zinc-200 mx-auto mb-3" />
-              <p className="text-zinc-500 font-semibold">No users found</p>
-              <p className="text-zinc-400 text-sm mt-1">Try adjusting your search or filters.</p>
+            <div className="text-center py-20 bg-white dark:bg-[#161927] rounded-2xl border border-zinc-200 dark:border-zinc-700/60">
+              <Users className="w-12 h-12 text-zinc-200 dark:text-zinc-600 mx-auto mb-3" />
+              <p className="text-zinc-500 dark:text-zinc-400 font-semibold">No users found</p>
+              <p className="text-zinc-400 dark:text-zinc-500 text-sm mt-1">Try adjusting your search or filters.</p>
             </div>
           ) : (
             users.map(user => {
@@ -254,21 +259,21 @@ export default function UserManagement() {
               return (
                 <div
                   key={user.id}
-                  className={`bg-white rounded-2xl border transition-all overflow-hidden ${
-                    user.is_banned ? 'border-red-200/80 ring-1 ring-red-100' : 'border-zinc-200'
+                  className={`bg-white dark:bg-[#161927] rounded-2xl border transition-all overflow-hidden ${
+                    user.is_banned ? 'border-red-200/80 ring-1 ring-red-100 dark:border-red-800/60 dark:ring-red-900/30' : 'border-zinc-200 dark:border-zinc-700/60'
                   }`}
                 >
                   {/* Summary row */}
                   <button
                     onClick={() => setExpandedId(isOpen ? null : user.id)}
-                    className="w-full flex items-center gap-3 sm:gap-4 p-4 text-start hover:bg-zinc-50/50 transition-colors"
+                    className="w-full flex items-center gap-3 sm:gap-4 p-4 text-start hover:bg-zinc-50/50 dark:hover:bg-zinc-800/50 transition-colors"
                   >
                     {/* Avatar */}
-                    <div className="w-10 h-10 rounded-full bg-zinc-100 flex items-center justify-center shrink-0 overflow-hidden">
+                    <div className="w-10 h-10 rounded-full bg-zinc-100 dark:bg-zinc-700 flex items-center justify-center shrink-0 overflow-hidden">
                       {avatarUrl ? (
                         <img src={avatarUrl} alt="" className="w-10 h-10 rounded-full object-cover" />
                       ) : (
-                        <span className="text-sm font-bold text-zinc-400">
+                        <span className="text-sm font-bold text-zinc-400 dark:text-zinc-300">
                           {(user.name || '?').charAt(0).toUpperCase()}
                         </span>
                       )}
@@ -276,7 +281,7 @@ export default function UserManagement() {
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-sm font-bold">{user.name}</span>
+                        <span className="text-sm font-bold dark:text-white">{user.name}</span>
                         {user.is_verified && (
                           <CheckCircle2 className="w-3.5 h-3.5 text-blue-500" />
                         )}
@@ -287,7 +292,7 @@ export default function UserManagement() {
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-zinc-500 truncate mt-0.5">{user.email}</p>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">{user.email}</p>
                     </div>
 
                     <div className="flex items-center gap-2.5 shrink-0">
@@ -302,43 +307,43 @@ export default function UserManagement() {
 
                   {/* Expanded panel */}
                   {isOpen && (
-                    <div className="px-4 pb-4 pt-0 border-t border-zinc-100">
+                    <div className="px-4 pb-4 pt-0 border-t border-zinc-100 dark:border-zinc-700">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
                         {/* User info */}
-                        <div className="bg-zinc-50 rounded-xl p-3.5">
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">User Details</p>
+                        <div className="bg-zinc-50 dark:bg-zinc-800/50 rounded-xl p-3.5">
+                          <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-2">User Details</p>
                           <div className="space-y-2">
-                            <div className="flex items-center gap-2 text-sm text-zinc-700">
+                            <div className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
                               <Mail className="w-3.5 h-3.5 text-zinc-400" />
                               {user.email}
                             </div>
                             {user.phone && (
-                              <div className="flex items-center gap-2 text-sm text-zinc-700">
+                              <div className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
                                 <Phone className="w-3.5 h-3.5 text-zinc-400" />
                                 {user.phone}
                               </div>
                             )}
-                            <div className="flex items-center gap-2 text-sm text-zinc-700">
+                            <div className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
                               <Calendar className="w-3.5 h-3.5 text-zinc-400" />
                               Joined {formatDate(user.created_at)}
                             </div>
-                            <div className="flex items-center gap-2 text-sm text-zinc-700">
+                            <div className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
                               <Home className="w-3.5 h-3.5 text-zinc-400" />
                               {user.properties_count || 0} properties
                             </div>
-                            <div className="flex items-center gap-2 text-sm text-zinc-700">
+                            <div className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
                               <CalendarDays className="w-3.5 h-3.5 text-zinc-400" />
                               {user.reservations_count || 0} reservations
                             </div>
                           </div>
                           {user.bio && (
-                            <p className="text-xs text-zinc-500 mt-2 italic">&ldquo;{user.bio}&rdquo;</p>
+                            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-2 italic">&ldquo;{user.bio}&rdquo;</p>
                           )}
                         </div>
 
                         {/* Status info */}
-                        <div className="bg-zinc-50 rounded-xl p-3.5">
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">Account Status</p>
+                        <div className="bg-zinc-50 dark:bg-zinc-800/50 rounded-xl p-3.5">
+                          <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-2">Account Status</p>
                           <div className="space-y-2">
                             <div className="flex items-center gap-2">
                               <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold ${roleCfg.bg} ${roleCfg.color}`}>
@@ -376,8 +381,8 @@ export default function UserManagement() {
                       </div>
 
                       {/* Actions */}
-                      <div className="flex items-center gap-2 flex-wrap mt-3 pt-3 border-t border-zinc-100">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 me-1">Actions</span>
+                      <div className="flex items-center gap-2 flex-wrap mt-3 pt-3 border-t border-zinc-100 dark:border-zinc-700">
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500 me-1">Actions</span>
 
                         {/* Verify */}
                         {!user.is_verified && (
@@ -424,13 +429,13 @@ export default function UserManagement() {
                             <ChevronDown className="w-3 h-3" />
                           </button>
                           {roleDropdown === user.id && (
-                            <div className="absolute top-full left-0 mt-1 bg-white rounded-xl border border-zinc-200 shadow-lg z-10 overflow-hidden min-w-[120px]">
+                            <div className="absolute top-full left-0 mt-1 bg-white dark:bg-zinc-800 rounded-xl border border-zinc-200 dark:border-zinc-600 shadow-lg z-10 overflow-hidden min-w-[120px]">
                               {['user', 'owner', 'admin'].map(r => (
                                 <button
                                   key={r}
                                   onClick={() => handleRoleChange(user.id, r)}
-                                  className={`w-full px-3 py-2 text-xs font-semibold text-start hover:bg-zinc-50 transition-colors flex items-center gap-2 ${
-                                    user.role === r ? 'bg-zinc-50 text-zinc-400' : 'text-zinc-700'
+                                  className={`w-full px-3 py-2 text-xs font-semibold text-start hover:bg-zinc-50 dark:hover:bg-zinc-700/50 transition-colors flex items-center gap-2 ${
+                                    user.role === r ? 'bg-zinc-50 dark:bg-zinc-700/50 text-zinc-400 dark:text-zinc-500' : 'text-zinc-700 dark:text-zinc-300'
                                   }`}
                                   disabled={user.role === r}
                                 >
@@ -463,7 +468,7 @@ export default function UserManagement() {
                             value={banReason}
                             onChange={e => setBanReason(e.target.value)}
                             placeholder="Reason for ban (optional)..."
-                            className="w-full px-3 py-2 rounded-lg border border-red-200 bg-white text-sm focus:outline-none focus:border-red-400 mb-2"
+                            className="w-full px-3 py-2 rounded-lg border border-red-200 dark:border-red-700 bg-white dark:bg-zinc-800 text-sm dark:text-zinc-100 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-400 mb-2"
                           />
                           <div className="flex items-center gap-2">
                             <button
@@ -495,12 +500,12 @@ export default function UserManagement() {
         {totalPages > 1 && (
           <div className="flex items-center justify-center gap-3 pt-2">
             <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
-              className="p-2 rounded-lg border border-zinc-200 hover:bg-zinc-50 disabled:opacity-30">
+              className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-600 hover:bg-zinc-50 dark:hover:bg-zinc-700/50 disabled:opacity-30">
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="text-sm font-semibold text-zinc-500">Page {page} / {totalPages}</span>
+            <span className="text-sm font-semibold text-zinc-500 dark:text-zinc-400">Page {page} / {totalPages}</span>
             <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}
-              className="p-2 rounded-lg border border-zinc-200 hover:bg-zinc-50 disabled:opacity-30">
+              className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-600 hover:bg-zinc-50 dark:hover:bg-zinc-700/50 disabled:opacity-30">
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
