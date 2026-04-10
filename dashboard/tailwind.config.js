@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -12,17 +13,17 @@ export default {
       },
       colors: {
         rentify: {
-          DEFAULT: '#ba0036',
-          50: '#fff5f7',
-          100: '#ffe0e6',
-          200: '#ffb2b6',
-          300: '#ff8fa3',
-          400: '#FF385C',
-          500: '#e21e4a',
-          600: '#ba0036',
-          700: '#920029',
-          800: '#6b001e',
-          900: '#40000d',
+          DEFAULT: '#4238FF',
+          50: '#eef0ff',
+          100: '#d9dafe',
+          200: '#b0b4fd',
+          300: '#8385fc',
+          400: '#5b54fa',
+          500: '#4a3ff7',
+          600: '#4238FF',
+          700: '#3328d4',
+          800: '#261da8',
+          900: '#180f70',
         },
       },
     },

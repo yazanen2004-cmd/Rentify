@@ -11,9 +11,12 @@ const getProperties = async (req, res) => {
     const [countResult, result] = await Promise.all([
       db.query('SELECT COUNT(*) FROM properties'),
       db.query(
-        `SELECT id, title, description, property_type, price_per_night, max_guests,
-                bedrooms, location_city, status, owner_id, image_url, created_at
-         FROM properties ORDER BY created_at DESC LIMIT $1 OFFSET $2`,
+        `SELECT p.id, p.title, p.description, p.property_type, p.price_per_night, p.max_guests,
+                p.bedrooms, p.location_city, p.status, p.owner_id, p.image_url, p.created_at,
+                u.name AS owner_name
+         FROM properties p
+         LEFT JOIN users u ON u.id = p.owner_id
+         ORDER BY p.created_at DESC LIMIT $1 OFFSET $2`,
         [limit, offset]
       ),
     ]);
@@ -51,6 +54,16 @@ const createProperty = async (req, res) => {
 
     const owner_id = req.user?.id || 1;
 
+    // Check auto-approval setting
+    let status = 'Available';
+    try {
+      const settingsResult = await db.query('SELECT auto_approve_bookings FROM system_settings LIMIT 1');
+      const autoApprove = settingsResult.rows[0]?.auto_approve_bookings ?? true;
+      status = autoApprove ? 'Available' : 'Pending Review';
+    } catch {
+      // system_settings table may not exist yet
+    }
+
     const query = `
       INSERT INTO properties (
         title, description, property_type, price_per_night,
@@ -72,7 +85,7 @@ const createProperty = async (req, res) => {
       area || null,
       location,
       rent_type || 'monthly',
-      'Available',
+      status,
       owner_id,
       'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=150&q=80',
       latitude || null,
@@ -131,17 +144,22 @@ const getMyProperties = async (req, res) => {
   }
 };
 
-// @desc    Delete a property owned by the current user
+// @desc    Delete a property (admin can delete any, owner can delete own)
 // @route   DELETE /api/properties/:id
 const deleteProperty = async (req, res) => {
   try {
     const { id } = req.params;
-    const result = await db.query(
-      'DELETE FROM properties WHERE id = $1 AND owner_id = $2 RETURNING id',
-      [id, req.user.id]
-    );
+    let result;
+    if (req.user.role === 'admin') {
+      result = await db.query('DELETE FROM properties WHERE id = $1 RETURNING id', [id]);
+    } else {
+      result = await db.query(
+        'DELETE FROM properties WHERE id = $1 AND owner_id = $2 RETURNING id',
+        [id, req.user.id]
+      );
+    }
     if (result.rowCount === 0) {
-      return res.status(404).json({ success: false, error: 'Property not found or not yours' });
+      return res.status(404).json({ success: false, error: 'Property not found or not authorized' });
     }
     res.json({ success: true });
   } catch (err) {
@@ -150,9 +168,76 @@ const deleteProperty = async (req, res) => {
   }
 };
 
+// @desc    Get a single property by ID
+// @route   GET /api/properties/:id
+const getProperty = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const result = await db.query(
+      `SELECT p.*, u.name AS owner_name,
+              json_agg(pi.image_url) FILTER (WHERE pi.image_url IS NOT NULL) AS images
+       FROM properties p
+       LEFT JOIN users u ON u.id = p.owner_id
+       LEFT JOIN property_images pi ON pi.property_id = p.id
+       WHERE p.id = $1
+       GROUP BY p.id, u.name`,
+      [id]
+    );
+    if (result.rows.length === 0) {
+      return res.status(404).json({ success: false, error: 'Property not found' });
+    }
+    res.json({ success: true, data: result.rows[0] });
+  } catch (err) {
+    console.error('Error in getProperty:', err.message);
+    res.status(500).json({ success: false, error: 'Server Error' });
+  }
+};
+
+// @desc    Update a property (admin can update any)
+// @route   PATCH /api/properties/:id
+const updateProperty = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { title, description, property_type, price_per_night, max_guests, bedrooms, location_city, status, image_url } = req.body;
+
+    // Check ownership or admin
+    const check = await db.query('SELECT owner_id FROM properties WHERE id = $1', [id]);
+    if (check.rows.length === 0) {
+      return res.status(404).json({ success: false, error: 'Property not found' });
+    }
+    if (req.user.role !== 'admin' && check.rows[0].owner_id !== req.user.id) {
+      return res.status(403).json({ success: false, error: 'Not authorized' });
+    }
+
+    const result = await db.query(
+      `UPDATE properties SET
+        title = COALESCE($1, title),
+        description = COALESCE($2, description),
+        property_type = COALESCE($3, property_type),
+        price_per_night = COALESCE($4, price_per_night),
+        max_guests = COALESCE($5, max_guests),
+        bedrooms = COALESCE($6, bedrooms),
+        location_city = COALESCE($7, location_city),
+        status = COALESCE($8, status),
+        image_url = COALESCE($9, image_url),
+        updated_at = CURRENT_TIMESTAMP
+      WHERE id = $10
+      RETURNING *`,
+      [title, description, property_type, price_per_night, max_guests, bedrooms, location_city, status, image_url || null, id]
+    );
+
+    res.json({ success: true, data: result.rows[0] });
+  } catch (err) {
+    console.error('Error in updateProperty:', err.message);
+    res.status(500).json({ success: false, error: 'Server Error' });
+  }
+};
+
 module.exports = {
   getProperties,
+  getProperty,
   createProperty,
+  updateProperty,
   getMyProperties,
   deleteProperty
 };

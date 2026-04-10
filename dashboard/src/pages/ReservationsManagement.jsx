@@ -1,8 +1,11 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { API_ROUTES } from '../config/api';
+import { useLang } from '../context/LangContext';
 import {
+  ArrowLeft,
   Search,
   Filter,
   ChevronLeft,
@@ -34,17 +37,19 @@ const formatDate = (dateString) => {
 function SkeletonRow() {
   return (
     <tr className="animate-pulse">
-      <td className="px-6 py-4"><div className="flex items-center gap-3"><div className="w-10 h-10 bg-slate-200 rounded-full" /><div><div className="w-24 h-4 bg-slate-200 rounded" /><div className="w-16 h-3 bg-slate-200 rounded mt-1" /></div></div></td>
-      <td className="px-6 py-4"><div className="flex items-center gap-3"><div className="w-12 h-10 bg-slate-200 rounded-lg" /><div className="w-32 h-4 bg-slate-200 rounded" /></div></td>
-      <td className="px-6 py-4"><div className="w-28 h-4 bg-slate-200 rounded" /></td>
-      <td className="px-6 py-4"><div className="w-20 h-4 bg-slate-200 rounded" /></td>
-      <td className="px-6 py-4"><div className="w-20 h-6 bg-slate-200 rounded-full mx-auto" /></td>
-      <td className="px-6 py-4"><div className="w-32 h-8 bg-slate-200 rounded-lg ml-auto" /></td>
+      <td className="px-6 py-4"><div className="flex items-center gap-3"><div className="w-10 h-10 bg-slate-200 dark:bg-zinc-700 rounded-full" /><div><div className="w-24 h-4 bg-slate-200 dark:bg-zinc-700 rounded" /><div className="w-16 h-3 bg-slate-200 dark:bg-zinc-700 rounded mt-1" /></div></div></td>
+      <td className="px-6 py-4"><div className="flex items-center gap-3"><div className="w-12 h-10 bg-slate-200 dark:bg-zinc-700 rounded-lg" /><div className="w-32 h-4 bg-slate-200 dark:bg-zinc-700 rounded" /></div></td>
+      <td className="px-6 py-4"><div className="w-28 h-4 bg-slate-200 dark:bg-zinc-700 rounded" /></td>
+      <td className="px-6 py-4"><div className="w-20 h-4 bg-slate-200 dark:bg-zinc-700 rounded" /></td>
+      <td className="px-6 py-4"><div className="w-20 h-6 bg-slate-200 dark:bg-zinc-700 rounded-full mx-auto" /></td>
+      <td className="px-6 py-4"><div className="w-32 h-8 bg-slate-200 dark:bg-zinc-700 rounded-lg ml-auto" /></td>
     </tr>
   );
 }
 
 export default function ReservationsManagement() {
+  const navigate = useNavigate();
+  const { t } = useLang();
   const [reservations, setReservations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -106,19 +111,22 @@ export default function ReservationsManagement() {
   const getInitials = (name) => name?.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || '??';
 
   return (
-    <div className="min-h-screen bg-white font-sans text-slate-800 p-6 md:p-8">
+    <div className="min-h-screen bg-white dark:bg-[#0f1117] font-sans text-slate-800 dark:text-zinc-100 p-6 md:p-8">
       <div className="max-w-7xl mx-auto space-y-8">
 
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Reservations Management</h1>
-          <p className="text-slate-500 mt-1">Review and manage all property bookings, schedules, and guest requests.</p>
+          <div className="flex items-center gap-2">
+            <button onClick={() => navigate(-1)} className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-700/50 text-slate-400 dark:text-zinc-500 hover:text-slate-700 dark:hover:text-zinc-300 transition-colors"><ArrowLeft className="w-5 h-5" /></button>
+            <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">{t('Reservations Management')}</h1>
+          </div>
+          <p className="text-slate-500 dark:text-slate-400 mt-1">{t('Review and manage all property bookings, schedules, and guest requests.')}</p>
         </div>
 
         {/* Stats Bar */}
         {!loading && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             {[
-              { label: 'Total', count: reservations.length, color: 'bg-slate-100 text-slate-700' },
+              { label: 'Total', count: reservations.length, color: 'bg-slate-100 dark:bg-zinc-800/50 text-slate-700 dark:text-zinc-300' },
               { label: 'Pending', count: reservations.filter(r => r.status === 'Pending').length, color: 'bg-yellow-50 text-yellow-700' },
               { label: 'Confirmed', count: reservations.filter(r => r.status === 'Confirmed').length, color: 'bg-emerald-50 text-emerald-700' },
               { label: 'Completed', count: reservations.filter(r => r.status === 'Completed').length, color: 'bg-rentify-50 text-rentify-700' },
@@ -133,14 +141,14 @@ export default function ReservationsManagement() {
 
         {/* Search & Filter Bar */}
         <div
-          className="flex flex-col md:flex-row gap-4 justify-between bg-slate-50 p-4 rounded-xl shadow-sm border border-slate-100"
+          className="flex flex-col md:flex-row gap-4 justify-between bg-slate-50 dark:bg-zinc-800/50 p-4 rounded-xl shadow-sm border border-slate-100 dark:border-zinc-700/60"
         >
           <div className="relative w-full md:w-96">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input
               type="text"
               placeholder="Search by guest, property, or ID..."
-              className="w-full pl-9 pr-4 py-2.5 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-rentify-400 focus:ring-1 focus:ring-rentify-400/30 transition-all shadow-sm"
+              className="w-full pl-9 pr-4 py-2.5 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-600 rounded-lg text-sm dark:text-zinc-100 dark:placeholder:text-zinc-500 focus:outline-none focus:border-rentify-400 focus:ring-1 focus:ring-rentify-400/30 transition-all shadow-sm"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
@@ -149,7 +157,7 @@ export default function ReservationsManagement() {
             <div className="relative w-full md:w-auto">
               <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <select
-                className="w-full md:w-48 pl-9 pr-8 py-2.5 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-700 cursor-pointer focus:outline-none focus:border-rentify-400 focus:ring-1 focus:ring-rentify-400/30 appearance-none shadow-sm"
+                className="w-full md:w-48 pl-9 pr-8 py-2.5 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-600 rounded-lg text-sm font-medium text-slate-700 dark:text-zinc-300 cursor-pointer focus:outline-none focus:border-rentify-400 focus:ring-1 focus:ring-rentify-400/30 appearance-none shadow-sm"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
               >
@@ -165,35 +173,35 @@ export default function ReservationsManagement() {
 
         {/* Reservations Table */}
         <div
-          className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden"
+          className="bg-white dark:bg-[#161927] rounded-xl shadow-sm border border-slate-100 dark:border-zinc-700/60 overflow-hidden"
         >
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
-              <thead className="bg-slate-50 border-b border-slate-100">
+              <thead className="bg-slate-50 dark:bg-zinc-800/50 border-b border-slate-100 dark:border-zinc-700">
                 <tr>
-                  <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Guest</th>
-                  <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Property</th>
-                  <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Dates</th>
-                  <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Amount</th>
-                  <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">Status</th>
-                  <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider text-right">Actions</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Guest</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Property</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Dates</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Amount</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-center">Status</th>
+                  <th className="px-6 py-4 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-zinc-700">
                 {loading ? (
                   [1,2,3,4,5,6,7,8].map(i => <SkeletonRow key={i} />)
                 ) : paginatedData.length > 0 ? (
                   paginatedData.map((res) => (
-                    <tr key={res.id} className="hover:bg-slate-50 transition-colors">
+                    <tr key={res.id} className="hover:bg-slate-50 dark:hover:bg-zinc-800/50 transition-colors">
 
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full text-white flex items-center justify-center font-bold text-xs shadow-sm" style={{ background: 'linear-gradient(135deg, #ba0036, #FF385C)' }}>
+                          <div className="w-10 h-10 rounded-full text-white flex items-center justify-center font-bold text-xs shadow-sm" style={{ background: 'linear-gradient(135deg, rgba(0, 105, 186, 0.56), rgb(66, 56, 255))' }}>
                             {getInitials(res.user_name)}
                           </div>
                           <div>
-                            <p className="text-sm font-bold text-slate-900">{res.user_name}</p>
-                            <p className="text-xs text-slate-500 mt-0.5">RES-{String(res.id).padStart(4, '0')}</p>
+                            <p className="text-sm font-bold text-slate-900 dark:text-white">{res.user_name}</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">RES-{String(res.id).padStart(4, '0')}</p>
                           </div>
                         </div>
                       </td>
@@ -201,35 +209,35 @@ export default function ReservationsManagement() {
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center gap-3">
                           {res.property_image ? (
-                            <img src={res.property_image} alt="" className="w-12 h-10 rounded-lg object-cover border border-slate-200" />
+                            <img src={res.property_image} alt="" className="w-12 h-10 rounded-lg object-cover border border-slate-200 dark:border-zinc-600" />
                           ) : (
-                            <div className="w-12 h-10 rounded-lg bg-slate-200 flex items-center justify-center">
-                              <Building2 className="w-4 h-4 text-slate-400" />
+                            <div className="w-12 h-10 rounded-lg bg-slate-200 dark:bg-zinc-700 flex items-center justify-center">
+                              <Building2 className="w-4 h-4 text-slate-400 dark:text-zinc-500" />
                             </div>
                           )}
                           <div>
-                            <p className="text-sm font-semibold text-slate-800 max-w-[200px] truncate">{res.property_title}</p>
-                            <p className="text-xs text-slate-500 mt-0.5">{res.location_city}</p>
+                            <p className="text-sm font-semibold text-slate-800 dark:text-white max-w-[200px] truncate">{res.property_title}</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{res.location_city}</p>
                           </div>
                         </div>
                       </td>
 
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center gap-2 text-sm text-slate-700">
-                          <Calendar className="w-4 h-4 text-slate-400" />
+                        <div className="flex items-center gap-2 text-sm text-slate-700 dark:text-zinc-300">
+                          <Calendar className="w-4 h-4 text-slate-400 dark:text-zinc-500" />
                           <div className="flex flex-col">
-                            <span className="font-medium text-slate-900">{formatDate(res.check_in)}</span>
-                            <span className="text-xs text-slate-500">to {formatDate(res.check_out)}</span>
+                            <span className="font-medium text-slate-900 dark:text-white">{formatDate(res.check_in)}</span>
+                            <span className="text-xs text-slate-500 dark:text-slate-400">to {formatDate(res.check_out)}</span>
                           </div>
                         </div>
                       </td>
 
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div>
-                          <span className="text-base font-bold text-slate-900 tracking-tight">
+                          <span className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
                             ${parseFloat(res.total_price).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                           </span>
-                          <p className="text-xs text-slate-500 mt-0.5">
+                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                             Fee: ${parseFloat(res.commission_fee).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                           </p>
                         </div>
@@ -282,7 +290,7 @@ export default function ReservationsManagement() {
                                 </>
                               )}
                               {(res.status === 'Completed' || res.status === 'Cancelled') && (
-                                <span className="text-xs text-slate-400 font-medium italic">No actions</span>
+                                <span className="text-xs text-slate-400 dark:text-zinc-500 font-medium italic">No actions</span>
                               )}
                             </>
                           )}
@@ -293,9 +301,9 @@ export default function ReservationsManagement() {
                 ) : (
                   <tr>
                     <td colSpan="6" className="px-6 py-16 text-center">
-                      <div className="flex flex-col items-center justify-center text-slate-400">
-                        <Search className="w-10 h-10 mb-3 text-slate-300" />
-                        <p className="text-lg font-medium text-slate-600">No reservations found</p>
+                      <div className="flex flex-col items-center justify-center text-slate-400 dark:text-zinc-500">
+                        <Search className="w-10 h-10 mb-3 text-slate-300 dark:text-zinc-500" />
+                        <p className="text-lg font-medium text-slate-600 dark:text-slate-400">No reservations found</p>
                         <p className="text-sm mt-1">Adjust your filters to see more results.</p>
                       </div>
                     </td>
@@ -309,16 +317,16 @@ export default function ReservationsManagement() {
         {/* Pagination */}
         {!loading && filtered.length > ITEMS_PER_PAGE && (
           <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-500 font-medium">
-              Showing <span className="text-slate-900 font-bold">{(currentPage - 1) * ITEMS_PER_PAGE + 1}</span> to{' '}
-              <span className="text-slate-900 font-bold">{Math.min(currentPage * ITEMS_PER_PAGE, filtered.length)}</span> of{' '}
-              <span className="text-slate-900 font-bold">{filtered.length}</span> results
+            <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">
+              Showing <span className="text-slate-900 dark:text-white font-bold">{(currentPage - 1) * ITEMS_PER_PAGE + 1}</span> to{' '}
+              <span className="text-slate-900 dark:text-white font-bold">{Math.min(currentPage * ITEMS_PER_PAGE, filtered.length)}</span> of{' '}
+              <span className="text-slate-900 dark:text-white font-bold">{filtered.length}</span> results
             </p>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="flex items-center justify-center p-2 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm bg-white transition-colors"
+                className="flex items-center justify-center p-2 rounded-lg border border-slate-200 dark:border-zinc-600 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-zinc-700/50 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm bg-white dark:bg-[#161927] transition-colors"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -341,7 +349,7 @@ export default function ReservationsManagement() {
                       className={`w-10 h-10 flex items-center justify-center rounded-lg text-sm font-medium shadow-sm transition-colors ${
                         currentPage === pageNum
                           ? 'bg-rentify-600 text-white font-bold'
-                          : 'bg-white border border-slate-200 hover:bg-slate-50 text-slate-700'
+                          : 'bg-white dark:bg-[#161927] border border-slate-200 dark:border-zinc-600 hover:bg-slate-50 dark:hover:bg-zinc-700/50 text-slate-700 dark:text-slate-400'
                       }`}
                     >
                       {pageNum}
@@ -352,7 +360,7 @@ export default function ReservationsManagement() {
               <button
                 onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
-                className="flex items-center justify-center p-2 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm bg-white transition-colors"
+                className="flex items-center justify-center p-2 rounded-lg border border-slate-200 dark:border-zinc-600 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-zinc-700/50 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm bg-white dark:bg-[#161927] transition-colors"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>

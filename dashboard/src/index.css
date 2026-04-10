@@ -4,15 +4,23 @@
 
 @layer base {
   body {
-    @apply bg-[#fcf9f8] text-zinc-900;
+    @apply bg-[#f4f6fb] text-zinc-900 dark:bg-[#0f1117] dark:text-zinc-100;
     -webkit-font-smoothing: antialiased;
   }
+}
+
+/* Dark mode scrollbar */
+.dark ::-webkit-scrollbar-thumb {
+  background: #4238FF;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #5b54fa;
 }
 
 /* Rentify Custom Scrollbar */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #ffb2b6 transparent;
+  scrollbar-color: #b0b4fd transparent;
 }
 
 ::-webkit-scrollbar {
@@ -25,13 +33,13 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #ffb2b6;
+  background: #b0b4fd;
   border-radius: 9999px;
   transition: background 0.2s;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #FF385C;
+  background: #4238FF;
 }
 
 /* Sidebar-specific scrollbar */
@@ -42,7 +50,7 @@ nav::-webkit-scrollbar,
 
 nav::-webkit-scrollbar-thumb,
 .sidebar-scroll::-webkit-scrollbar-thumb {
-  background: #ff8fa3;
+  background: #8385fc;
   border-radius: 9999px;
 }
 
@@ -52,6 +60,6 @@ nav::-webkit-scrollbar-thumb,
 }
 
 #messages-container::-webkit-scrollbar-thumb {
-  background: #ffb2b6;
+  background: #b0b4fd;
   border-radius: 9999px;
 }

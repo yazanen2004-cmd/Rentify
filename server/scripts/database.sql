@@ -7,6 +7,16 @@ CREATE TABLE users (
     email VARCHAR(255) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     role VARCHAR(50) DEFAULT 'tenant',
+    phone VARCHAR(50),
+    bio TEXT,
+    avatar_url TEXT,
+    lang VARCHAR(10) DEFAULT 'en',
+    dark_mode BOOLEAN DEFAULT false,
+    is_banned BOOLEAN DEFAULT false,
+    ban_reason TEXT,
+    banned_at TIMESTAMP,
+    is_verified BOOLEAN DEFAULT false,
+    is_host BOOLEAN DEFAULT false,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

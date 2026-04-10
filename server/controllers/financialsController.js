@@ -1,11 +1,10 @@
 const db = require('../config/db');
 
-// Simple in-memory cache for financials
 let financialsCache = null;
 let financialsCacheTime = 0;
-const FINANCIALS_CACHE_TTL = 60_000; // 1 minute
+const FINANCIALS_CACHE_TTL = 60_000;
 
-// @desc    Get financial overview data
+// @desc    Get financial overview data (property-based)
 // @route   GET /api/financials
 const getFinancials = async (req, res) => {
   try {
@@ -14,48 +13,96 @@ const getFinancials = async (req, res) => {
       return res.json({ success: true, data: financialsCache });
     }
 
-    // Combine 3 aggregation queries into 1
-    const [aggregates, monthlyRevenue, recentTransactions, commissionRate] = await Promise.all([
+    const [aggregates, byType, byStatus, byCity, topProperties, propertyList, commissionRate] = await Promise.all([
       db.query(`
         SELECT
-          COALESCE(SUM(CASE WHEN type = 'booking_payment' AND status = 'success' THEN amount ELSE 0 END), 0) AS gross_volume,
-          COALESCE(SUM(CASE WHEN type = 'platform_commission' AND status = 'success' THEN amount ELSE 0 END), 0) AS platform_commission,
-          COALESCE(SUM(CASE WHEN type = 'owner_payout' AND status = 'success' THEN amount ELSE 0 END), 0) AS owner_payouts
-        FROM transactions
+          COUNT(*) AS total_properties,
+          COALESCE(SUM(price_per_night), 0) AS total_listing_value,
+          COALESCE(ROUND(AVG(price_per_night), 2), 0) AS avg_price,
+          COALESCE(MAX(price_per_night), 0) AS max_price,
+          COALESCE(MIN(price_per_night), 0) AS min_price,
+          COUNT(*) FILTER (WHERE status = 'Rented') AS rented_count,
+          COALESCE(SUM(price_per_night) FILTER (WHERE status = 'Rented'), 0) AS rented_value
+        FROM properties
       `),
       db.query(`
-        SELECT
-          TO_CHAR(t.created_at, 'Mon') AS month,
-          EXTRACT(MONTH FROM t.created_at) AS month_num,
-          COALESCE(SUM(CASE WHEN t.type = 'booking_payment' AND t.status = 'success' THEN t.amount ELSE 0 END), 0) AS revenue,
-          COALESCE(SUM(CASE WHEN t.type = 'platform_commission' THEN t.amount ELSE 0 END), 0) AS commission
-        FROM transactions t
-        GROUP BY TO_CHAR(t.created_at, 'Mon'), EXTRACT(MONTH FROM t.created_at)
-        ORDER BY month_num
+        SELECT property_type AS name,
+               COUNT(*) AS count,
+               COALESCE(SUM(price_per_night), 0) AS total_value,
+               COALESCE(ROUND(AVG(price_per_night), 2), 0) AS avg_value
+        FROM properties
+        GROUP BY property_type
+        ORDER BY total_value DESC
       `),
       db.query(`
-        SELECT t.id, t.type, t.amount, t.recipient_name, t.status, t.payment_method, t.created_at,
-               t.reservation_id
-        FROM transactions t
-        ORDER BY t.created_at DESC
-        LIMIT 50
+        SELECT status,
+               COUNT(*) AS count,
+               COALESCE(SUM(price_per_night), 0) AS total_value
+        FROM properties
+        GROUP BY status
+        ORDER BY total_value DESC
+      `),
+      db.query(`
+        SELECT location_city AS city,
+               COUNT(*) AS count,
+               COALESCE(SUM(price_per_night), 0) AS total_value,
+               COALESCE(ROUND(AVG(price_per_night), 2), 0) AS avg_value
+        FROM properties
+        GROUP BY location_city
+        ORDER BY total_value DESC
+        LIMIT 10
+      `),
+      db.query(`
+        SELECT p.id, p.title, p.location_city, p.price_per_night, p.property_type,
+               p.status, p.image_url, p.owner_id, p.created_at, u.name AS owner_name
+        FROM properties p
+        LEFT JOIN users u ON u.id = p.owner_id
+        ORDER BY p.price_per_night DESC
+        LIMIT 20
+      `),
+      db.query(`
+        SELECT p.id, p.title, p.location_city, p.price_per_night, p.property_type,
+               p.status, p.image_url, p.owner_id, p.created_at, u.name AS owner_name
+        FROM properties p
+        LEFT JOIN users u ON u.id = p.owner_id
+        ORDER BY p.created_at DESC
       `),
       db.query('SELECT platform_commission FROM system_settings LIMIT 1'),
     ]);
 
     const agg = aggregates.rows[0];
+    const rate = commissionRate.rows[0]?.platform_commission || 12.50;
 
     const data = {
-      grossVolume: parseFloat(agg.gross_volume),
-      platformCommission: parseFloat(agg.platform_commission),
-      ownerPayouts: parseFloat(agg.owner_payouts),
-      commissionRate: commissionRate.rows[0]?.platform_commission || 12.50,
-      monthlyRevenue: monthlyRevenue.rows.map(r => ({
-        name: r.month,
-        revenue: parseFloat(r.revenue),
-        commission: parseFloat(r.commission),
+      totalListingValue: parseFloat(agg.total_listing_value),
+      avgPrice: parseFloat(agg.avg_price),
+      maxPrice: parseFloat(agg.max_price),
+      minPrice: parseFloat(agg.min_price),
+      totalProperties: parseInt(agg.total_properties),
+      rentedCount: parseInt(agg.rented_count),
+      rentedValue: parseFloat(agg.rented_value),
+      estimatedRevenue: parseFloat(agg.rented_value) * 30,
+      commissionRate: rate,
+      estimatedCommission: parseFloat(agg.rented_value) * 30 * (rate / 100),
+      byType: byType.rows.map(r => ({
+        name: r.name,
+        count: parseInt(r.count),
+        value: parseFloat(r.total_value),
+        avg: parseFloat(r.avg_value),
       })),
-      recentTransactions: recentTransactions.rows,
+      byStatus: byStatus.rows.map(r => ({
+        name: r.status,
+        count: parseInt(r.count),
+        value: parseFloat(r.total_value),
+      })),
+      byCity: byCity.rows.map(r => ({
+        name: r.city,
+        count: parseInt(r.count),
+        value: parseFloat(r.total_value),
+        avg: parseFloat(r.avg_value),
+      })),
+      topProperties: topProperties.rows,
+      propertyList: propertyList.rows,
     };
 
     financialsCache = data;
