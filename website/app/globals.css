@@ -379,6 +379,7 @@ html.dark .bg-gradient-to-t { opacity: 0.95; }
   transition: background 0.4s ease, border-color 0.4s ease;
   overflow: hidden;
   flex-shrink: 0;
+  direction: ltr; /* Prevent RTL from flipping the toggle */
 }
 .dark-toggle.light {
   background: linear-gradient(135deg, #87CEEB, #60a5fa);
