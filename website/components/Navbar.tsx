@@ -318,7 +318,24 @@ export default function Navbar({ searchBar = true }: { searchBar?: boolean }) {
                       return (
                         <button
                           key={n.id}
-                          onClick={() => { setNotifOpen(false); if (n.link) router.push(n.link); }}
+                          onClick={() => {
+                            // Mark as read if unread
+                            if (!n.is_read) {
+                              const token = useAppStore.getState().token;
+                              if (token) {
+                                const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+                                fetch(`${apiBase}/api/settings/notifications/read`, {
+                                  method: "PATCH",
+                                  headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+                                  body: JSON.stringify({ ids: [n.id] }),
+                                }).catch(() => {});
+                              }
+                              setNotifications(prev => prev.map(x => x.id === n.id ? { ...x, is_read: true } : x));
+                              setUnreadCount(prev => Math.max(0, prev - 1));
+                            }
+                            setNotifOpen(false);
+                            if (n.link) router.push(n.link);
+                          }}
                           className={`w-full flex items-start gap-3 px-4 py-3 text-start transition-colors ${
                             !n.is_read
                               ? (darkMode ? "bg-amber-950/10" : "bg-red-50/50")

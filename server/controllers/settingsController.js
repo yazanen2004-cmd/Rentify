@@ -250,4 +250,15 @@ const markNotificationsRead = async (req, res) => {
   }
 };
 
-module.exports = { getSettings, updateSettings, updateProfile, changePassword, updatePreferences, getFavorites, toggleFavorite, getNotifications, markNotificationsRead };
+const deleteNotification = async (req, res) => {
+  try {
+    const { id } = req.params;
+    await db.query('DELETE FROM notifications WHERE id = $1 AND user_id = $2', [id, req.user.id]);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Error in deleteNotification:', err);
+    res.status(500).json({ success: false, error: 'Server Error' });
+  }
+};
+
+module.exports = { getSettings, updateSettings, updateProfile, changePassword, updatePreferences, getFavorites, toggleFavorite, getNotifications, markNotificationsRead, deleteNotification };

@@ -21,29 +21,26 @@ function canCancel(checkinIso: string): boolean {
   return new Date(checkinIso).getTime() - Date.now() >= 48 * 60 * 60 * 1000;
 }
 
-const STATUS_STYLE: Record<string, { label: string; labelAr: string; color: string; bg: string }> = {
-  upcoming:  { label: "Upcoming",  labelAr: "قادم",    color: "#16a34a", bg: "rgba(22,163,74,0.08)"  },
-  completed: { label: "Completed", labelAr: "منتهي",   color: "#2563eb", bg: "rgba(37,99,235,0.08)"  },
-  cancelled: { label: "Cancelled", labelAr: "ملغى",    color: "#ba0036", bg: "rgba(186,0,54,0.08)"   },
+const STATUS_STYLE: Record<string, { label: string; labelAr: string; color: string; darkColor: string; bg: string; darkBg: string }> = {
+  upcoming:  { label: "Upcoming",  labelAr: "قادم",    color: "#16a34a", darkColor: "#4ade80", bg: "rgba(22,163,74,0.08)",  darkBg: "rgba(74,222,128,0.12)" },
+  completed: { label: "Completed", labelAr: "منتهي",   color: "#2563eb", darkColor: "#60a5fa", bg: "rgba(37,99,235,0.08)",  darkBg: "rgba(96,165,250,0.12)" },
+  cancelled: { label: "Cancelled", labelAr: "ملغى",    color: "#ba0036", darkColor: "#fbbf24", bg: "rgba(186,0,54,0.08)",   darkBg: "rgba(251,191,36,0.12)" },
 };
 
 export default function TripsPage() {
   const { ready, user } = useAuthGuard();
-  const { lang, bookings, cancelBooking } = useAppStore();
+  const { lang, darkMode, bookings, cancelBooking } = useAppStore();
   const t = (en: string, ar: string) => lang === "ar" ? ar : en;
+  const dm = darkMode;
 
   const [cancelTarget, setCancelTarget] = useState<{ id: string; ref: string } | null>(null);
 
-  // Transform bookings into trips format (filtered by current user)
   const trips = bookings
     .filter((b) => b.userId === user?.id)
     .map(b => {
-    // Derive display status: if checkout < now and not cancelled, it's "completed"
     const now = new Date();
     const checkoutDate = new Date(b.checkout);
     const displayStatus = b.status === "cancelled" ? "cancelled" : checkoutDate < now ? "completed" : "upcoming";
-
-    // Get the proper unit label based on rentType
     const { label: unitLabel } = getUnitLabel(b.rentType, b.unitCount, lang as "en" | "ar");
 
     return {
@@ -67,41 +64,46 @@ export default function TripsPage() {
   if (!ready) return null;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#fcf9f8]">
+    <div className={`min-h-screen flex flex-col ${dm ? "bg-[#0f0f10]" : "bg-[#fcf9f8]"}`}>
       <Navbar searchBar={false} />
 
       <main className="max-w-2xl mx-auto w-full px-4 py-8 flex-1 pb-28 md:pb-12">
-        <h1 className="text-2xl font-extrabold text-zinc-900 mb-1" style={{ fontFamily: "var(--font-headline)" }}>
+        <h1 className={`text-2xl font-extrabold mb-1 ${dm ? "text-white" : "text-zinc-900"}`} style={{ fontFamily: "var(--font-headline)" }}>
           {t("My Rentals", "إيجاراتي")}
         </h1>
-        <p className="text-sm text-zinc-400 mb-8">
+        <p className={`text-sm mb-8 ${dm ? "text-zinc-500" : "text-zinc-400"}`}>
           {t("Your upcoming and past rentals", "إيجاراتك القادمة والسابقة")}
         </p>
 
         {trips.length === 0 ? (
-          /* Empty state */
           <div className="flex flex-col items-center justify-center py-24 gap-4 text-center">
             <div
               className="w-20 h-20 rounded-full flex items-center justify-center"
-              style={{ background: "linear-gradient(135deg, #fff0f3, #ffe0e6)", border: "2px solid rgba(186,0,54,0.1)" }}
+              style={{
+                background: dm ? "linear-gradient(135deg, rgba(251,191,36,0.1), rgba(217,119,6,0.1))" : "linear-gradient(135deg, #fff0f3, #ffe0e6)",
+                border: dm ? "2px solid rgba(251,191,36,0.15)" : "2px solid rgba(186,0,54,0.1)",
+              }}
             >
-              <span className="material-symbols-outlined" style={{ fontSize: 38, color: "#ba0036", fontVariationSettings: "'FILL' 1" }}>
+              <span className="material-symbols-outlined" style={{ fontSize: 38, color: dm ? "#fbbf24" : "#ba0036", fontVariationSettings: "'FILL' 1" }}>
                 luggage
               </span>
             </div>
-            <p className="font-extrabold text-lg text-zinc-800" style={{ fontFamily: "var(--font-headline)" }}>
+            <p className={`font-extrabold text-lg ${dm ? "text-zinc-200" : "text-zinc-800"}`} style={{ fontFamily: "var(--font-headline)" }}>
               {t("No rentals yet", "لا توجد إيجارات بعد")}
             </p>
-            <p className="text-sm text-zinc-400 max-w-xs">
+            <p className={`text-sm max-w-xs ${dm ? "text-zinc-500" : "text-zinc-400"}`}>
               {t("When you rent a property, it will show up here.", "عند استئجارك لعقار، ستظهر هنا.")}
             </p>
             <Link
               href="/"
               className="mt-2 text-sm font-bold text-white px-6 py-3 rounded-xl transition-all"
-              style={{ background: "linear-gradient(135deg, #ba0036, #FF385C)", boxShadow: "0 6px 20px rgba(186,0,54,0.3)" }}
+              style={{
+                background: dm ? "linear-gradient(135deg, #b45309, #d97706)" : "linear-gradient(135deg, #ba0036, #FF385C)",
+                boxShadow: dm ? "0 6px 20px rgba(180,83,9,0.3)" : "0 6px 20px rgba(186,0,54,0.3)",
+              }}
             >
               {t("Start exploring", "ابدأ الاستكشاف")}
-            </Link>
+          </Link>
           </div>
         ) : (
           <div className="flex flex-col gap-4">
@@ -110,7 +112,9 @@ export default function TripsPage() {
               return (
                 <div
                   key={trip.ref}
-                  className="bg-white rounded-2xl border border-zinc-100 shadow-sm overflow-hidden"
+                  className={`rounded-2xl border shadow-sm overflow-hidden ${
+                    dm ? "bg-[#1a1a1d] border-zinc-800" : "bg-white border-zinc-100"
+                  }`}
                 >
                   <div className="flex gap-4 p-4">
                     {/* Property thumbnail */}
@@ -121,27 +125,26 @@ export default function TripsPage() {
                     {/* Info */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2 mb-1">
-                        <p className="font-extrabold text-sm text-zinc-900 leading-snug truncate" style={{ fontFamily: "var(--font-headline)" }}>
+                        <p className={`font-extrabold text-sm leading-snug truncate ${dm ? "text-white" : "text-zinc-900"}`} style={{ fontFamily: "var(--font-headline)" }}>
                           {t(trip.title, trip.titleAr)}
                         </p>
-                        {/* Status badge */}
                         <span
                           className="shrink-0 text-[10px] font-bold px-2.5 py-0.5 rounded-full"
-                          style={{ color: st.color, background: st.bg }}
+                          style={{ color: dm ? st.darkColor : st.color, background: dm ? st.darkBg : st.bg }}
                         >
                           {t(st.label, st.labelAr)}
                         </span>
                       </div>
 
-                      <p className="text-xs text-zinc-400 flex items-center gap-1 mb-2">
+                      <p className={`text-xs flex items-center gap-1 mb-2 ${dm ? "text-zinc-500" : "text-zinc-400"}`}>
                         <span className="material-symbols-outlined" style={{ fontSize: 12 }}>location_on</span>
                         {t(trip.location, trip.locationAr)}
                       </p>
 
-                      <div className="flex items-center gap-2 text-xs text-zinc-500">
+                      <div className={`flex items-center gap-2 text-xs ${dm ? "text-zinc-400" : "text-zinc-500"}`}>
                         <span className="material-symbols-outlined" style={{ fontSize: 12 }}>date_range</span>
                         {trip.checkin} → {trip.checkout}
-                        <span className="text-zinc-300">·</span>
+                        <span className={dm ? "text-zinc-600" : "text-zinc-300"}>·</span>
                         <span>{trip.nights} {trip.unitLabel}</span>
                       </div>
                     </div>
@@ -149,16 +152,21 @@ export default function TripsPage() {
 
                   {/* Footer row */}
                   <div
-                    className="flex items-center justify-between px-4 py-3 border-t"
-                    style={{ borderTopColor: "#f4f4f5", background: "#fafafa" }}
+                    className={`flex items-center justify-between px-4 py-3 border-t ${
+                      dm ? "border-zinc-800 bg-zinc-900/50" : "border-zinc-100 bg-[#fafafa]"
+                    }`}
                   >
                     <div>
-                      <span className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wide block">{t("Booking ref", "رقم الحجز")}</span>
-                      <span className="text-xs font-extrabold text-zinc-700 tracking-widest" style={{ fontFamily: "var(--font-headline)" }}>{trip.ref}</span>
+                      <span className={`text-[10px] font-semibold uppercase tracking-wide block ${dm ? "text-zinc-600" : "text-zinc-400"}`}>
+                        {t("Booking ref", "رقم الحجز")}
+                      </span>
+                      <span className={`text-xs font-extrabold tracking-widest ${dm ? "text-zinc-300" : "text-zinc-700"}`} style={{ fontFamily: "var(--font-headline)" }}>
+                        {trip.ref}
+                      </span>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-extrabold" style={{ color: "#ba0036", fontFamily: "var(--font-headline)" }}>
+                      <span className="text-sm font-extrabold" style={{ color: dm ? "#fbbf24" : "#ba0036", fontFamily: "var(--font-headline)" }}>
                         {trip.total} JOD
                       </span>
                       {trip.status === "upcoming" && (
@@ -168,8 +176,8 @@ export default function TripsPage() {
                             disabled={!canCancel(trip.checkinRaw)}
                             className={`flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-xl border transition-colors ${
                               canCancel(trip.checkinRaw)
-                                ? "border-[#ba0036] text-[#ba0036] hover:bg-red-50"
-                                : "border-zinc-200 text-zinc-300 cursor-not-allowed opacity-40"
+                                ? (dm ? "border-amber-600 text-amber-400 hover:bg-amber-950/20" : "border-[#ba0036] text-[#ba0036] hover:bg-red-50")
+                                : (dm ? "border-zinc-700 text-zinc-600 cursor-not-allowed opacity-40" : "border-zinc-200 text-zinc-300 cursor-not-allowed opacity-40")
                             }`}
                           >
                             {t("Cancel", "إلغاء")}
@@ -178,7 +186,10 @@ export default function TripsPage() {
                           <Link
                             href={`/details/${trip.id}`}
                             className="flex items-center gap-1 text-xs font-bold text-white px-3 py-1.5 rounded-xl transition-all"
-                            style={{ background: "linear-gradient(135deg, #ba0036, #FF385C)", boxShadow: "0 3px 10px rgba(186,0,54,0.25)" }}
+                            style={{
+                              background: dm ? "linear-gradient(135deg, #b45309, #d97706)" : "linear-gradient(135deg, #ba0036, #FF385C)",
+                              boxShadow: dm ? "0 3px 10px rgba(180,83,9,0.25)" : "0 3px 10px rgba(186,0,54,0.25)",
+                            }}
                           >
                             {t("View", "عرض")}
                             <span className="material-symbols-outlined" style={{ fontSize: 13 }}>arrow_forward</span>
@@ -188,7 +199,9 @@ export default function TripsPage() {
                       {trip.status === "completed" && (
                         <Link
                           href={`/details/${trip.id}`}
-                          className="flex items-center gap-1 text-xs font-bold text-zinc-600 px-3 py-1.5 rounded-xl border border-zinc-200 hover:bg-zinc-50 transition-colors"
+                          className={`flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-xl border transition-colors ${
+                            dm ? "text-zinc-300 border-zinc-700 hover:bg-zinc-800" : "text-zinc-600 border-zinc-200 hover:bg-zinc-50"
+                          }`}
                         >
                           {t("Review", "قيّم")}
                           <span className="material-symbols-outlined" style={{ fontSize: 13 }}>rate_review</span>
@@ -207,55 +220,55 @@ export default function TripsPage() {
       {cancelTarget && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <div
-            className="bg-white rounded-2xl max-w-sm w-full p-6 flex flex-col gap-6"
+            className={`rounded-2xl max-w-sm w-full p-6 flex flex-col gap-6 ${dm ? "bg-[#1a1a1d]" : "bg-white"}`}
             dir={lang === "ar" ? "rtl" : "ltr"}
           >
-            {/* Warning Icon */}
             <div className="flex justify-center">
               <div
                 className="w-16 h-16 rounded-full flex items-center justify-center"
-                style={{ background: "rgba(186,0,54,0.08)" }}
+                style={{ background: dm ? "rgba(251,191,36,0.1)" : "rgba(186,0,54,0.08)" }}
               >
                 <span
                   className="material-symbols-outlined"
-                  style={{ fontSize: 32, color: "#ba0036", fontVariationSettings: "'FILL' 1" }}
+                  style={{ fontSize: 32, color: dm ? "#fbbf24" : "#ba0036", fontVariationSettings: "'FILL' 1" }}
                 >
                   cancel
                 </span>
               </div>
             </div>
 
-            {/* Title */}
-            <h2 className="text-lg font-extrabold text-center text-zinc-900" style={{ fontFamily: "var(--font-headline)" }}>
+            <h2 className={`text-lg font-extrabold text-center ${dm ? "text-white" : "text-zinc-900"}`} style={{ fontFamily: "var(--font-headline)" }}>
               {t("Cancel Booking?", "إلغاء الحجز؟")}
             </h2>
 
-            {/* Body */}
-            <p className="text-sm text-zinc-600 text-center">
+            <p className={`text-sm text-center ${dm ? "text-zinc-400" : "text-zinc-600"}`}>
               {t(
                 "Are you sure you want to cancel this booking? This action cannot be undone.",
                 "هل أنت متأكد أنك تريد إلغاء هذا الحجز؟ لا يمكن التراجع عن هذا الإجراء."
               )}
             </p>
 
-            {/* Booking Ref */}
             <div
               className="p-3 rounded-xl border"
-              style={{ background: "rgba(186,0,54,0.04)", borderColor: "rgba(186,0,54,0.12)" }}
+              style={{
+                background: dm ? "rgba(251,191,36,0.05)" : "rgba(186,0,54,0.04)",
+                borderColor: dm ? "rgba(251,191,36,0.15)" : "rgba(186,0,54,0.12)",
+              }}
             >
-              <p className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wide">
+              <p className={`text-[10px] font-semibold uppercase tracking-wide ${dm ? "text-zinc-500" : "text-zinc-400"}`}>
                 {t("Booking Reference", "رقم الحجز")}
               </p>
-              <p className="text-sm font-extrabold text-zinc-700 tracking-widest" style={{ fontFamily: "var(--font-headline)" }}>
+              <p className={`text-sm font-extrabold tracking-widest ${dm ? "text-zinc-200" : "text-zinc-700"}`} style={{ fontFamily: "var(--font-headline)" }}>
                 {cancelTarget.ref}
               </p>
             </div>
 
-            {/* Buttons */}
             <div className="flex gap-3">
               <button
                 onClick={() => setCancelTarget(null)}
-                className="flex-1 py-3 rounded-xl font-bold text-sm border border-zinc-200 text-zinc-600 hover:bg-zinc-50 transition-colors"
+                className={`flex-1 py-3 rounded-xl font-bold text-sm border transition-colors ${
+                  dm ? "border-zinc-700 text-zinc-300 hover:bg-zinc-800" : "border-zinc-200 text-zinc-600 hover:bg-zinc-50"
+                }`}
               >
                 {t("Keep Booking", "الاحتفاظ بالحجز")}
               </button>
@@ -265,7 +278,10 @@ export default function TripsPage() {
                   setCancelTarget(null);
                 }}
                 className="flex-1 py-3 rounded-xl font-bold text-sm text-white transition-all"
-                style={{ background: "linear-gradient(135deg, #ba0036, #FF385C)", boxShadow: "0 3px 10px rgba(186,0,54,0.25)" }}
+                style={{
+                  background: dm ? "linear-gradient(135deg, #b45309, #d97706)" : "linear-gradient(135deg, #ba0036, #FF385C)",
+                  boxShadow: dm ? "0 3px 10px rgba(180,83,9,0.25)" : "0 3px 10px rgba(186,0,54,0.25)",
+                }}
               >
                 {t("Yes, Cancel", "نعم، ألغِ")}
               </button>

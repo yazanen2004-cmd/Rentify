@@ -69,6 +69,10 @@ export default function InboxPage() {
   const [mobileShowThread, setMobileShowThread] = useState(false);
   const [search, setSearch] = useState("");
 
+  // Delete conversation state
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
   // Report state
   const [reportMsgId, setReportMsgId] = useState<number | null>(null);
   const [reportReason, setReportReason] = useState("");
@@ -138,6 +142,22 @@ export default function InboxPage() {
       });
       if (res.ok) { setReportDone(true); setTimeout(() => { setReportMsgId(null); setReportDone(false); setReportReason(""); setReportDetails(""); }, 1500); }
     } catch {} finally { setReportSending(false); }
+  };
+
+  const deleteConversation = async (partnerId: number) => {
+    setDeleting(true);
+    try {
+      await fetch(`${API_BASE}/api/messages/${partnerId}`, { method: "DELETE", headers: headers() });
+      setConversations(prev => prev.filter(c => c.partner_id !== partnerId));
+      if (activePartnerId === partnerId) {
+        setActivePartnerId(null);
+        setMessages([]);
+        setMobileShowThread(false);
+      }
+    } catch {} finally {
+      setDeleting(false);
+      setConfirmDeleteId(null);
+    }
   };
 
   useEffect(() => { if (ready) loadConversations(); }, [ready, loadConversations]);
@@ -229,14 +249,14 @@ export default function InboxPage() {
                 const isActive = conv.partner_id === activePartnerId;
                 const color = AVATAR_COLORS[conv.partner_id % AVATAR_COLORS.length];
                 return (
-                  <button
+                  <div
                     key={conv.partner_id}
-                    onClick={() => { setActivePartnerId(conv.partner_id); setMobileShowThread(true); }}
-                    className={`w-full flex items-center gap-3 px-4 md:px-5 py-3.5 md:py-4 text-start transition-all relative ${
+                    className={`group w-full flex items-center gap-3 px-4 md:px-5 py-3.5 md:py-4 text-start transition-all relative cursor-pointer ${
                       isActive
                         ? (dm ? "bg-white/[0.06]" : "bg-zinc-50")
                         : (dm ? "hover:bg-white/[0.03]" : "hover:bg-zinc-50/60")
                     }`}
+                    onClick={() => { setActivePartnerId(conv.partner_id); setMobileShowThread(true); }}
                   >
                     {/* Active indicator */}
                     {isActive && (
@@ -275,14 +295,24 @@ export default function InboxPage() {
                       </p>
                     </div>
 
-                    {/* Unread badge */}
-                    {conv.unread_count > 0 && (
+                    {/* Unread badge or delete button */}
+                    {conv.unread_count > 0 ? (
                       <div className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold text-white shrink-0"
                         style={{ background: dm ? "#d97706" : "#ba0036" }}>
                         {conv.unread_count}
                       </div>
+                    ) : (
+                      <button
+                        onClick={(e) => { e.stopPropagation(); setConfirmDeleteId(conv.partner_id); }}
+                        className={`p-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-all shrink-0 ${
+                          dm ? "hover:bg-red-950/30 text-zinc-600 hover:text-red-400" : "hover:bg-red-50 text-zinc-300 hover:text-red-500"
+                        }`}
+                        title={t("Delete chat", "حذف المحادثة")}
+                      >
+                        <span className="material-symbols-outlined text-lg">delete</span>
+                      </button>
                     )}
-                  </button>
+                  </div>
                 );
               })
             )}
@@ -431,6 +461,49 @@ export default function InboxPage() {
           )}
         </div>
       </div>
+
+      {/* ── Delete Conversation Modal ────────────────────────── */}
+      {confirmDeleteId && (
+        <div className="fixed inset-0 bg-black/50 z-[100] flex items-end md:items-center justify-center md:p-4" onClick={() => { if (!deleting) setConfirmDeleteId(null); }}>
+          <div
+            className={`w-full md:max-w-sm rounded-t-2xl md:rounded-2xl overflow-hidden shadow-2xl ${dm ? "bg-[#1a1a1d]" : "bg-white"}`}
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="flex flex-col items-center py-8 px-6 text-center">
+              <div className={`w-14 h-14 rounded-full flex items-center justify-center mb-4 ${dm ? "bg-red-950/30" : "bg-red-50"}`}>
+                <span className="material-symbols-outlined text-3xl text-red-500">delete_forever</span>
+              </div>
+              <h3 className="text-lg font-bold mb-1" style={{ fontFamily: "var(--font-headline)" }}>
+                {t("Delete conversation?", "حذف المحادثة؟")}
+              </h3>
+              <p className={`text-sm max-w-xs ${dm ? "text-zinc-500" : "text-zinc-400"}`}>
+                {t(
+                  "This will permanently delete all messages in this conversation. This action cannot be undone.",
+                  "سيؤدي هذا إلى حذف جميع الرسائل في هذه المحادثة نهائياً. لا يمكن التراجع عن هذا الإجراء."
+                )}
+              </p>
+            </div>
+            <div className={`flex gap-3 px-6 pb-6 ${lang === "ar" ? "flex-row-reverse" : ""}`}>
+              <button
+                onClick={() => setConfirmDeleteId(null)}
+                disabled={deleting}
+                className={`flex-1 py-3 rounded-xl text-sm font-bold transition-colors ${
+                  dm ? "bg-zinc-800 text-zinc-300 hover:bg-zinc-700" : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
+                }`}
+              >
+                {t("Cancel", "إلغاء")}
+              </button>
+              <button
+                onClick={() => deleteConversation(confirmDeleteId)}
+                disabled={deleting}
+                className="flex-1 py-3 rounded-xl text-sm font-bold text-white bg-red-600 hover:bg-red-500 transition-colors disabled:opacity-50"
+              >
+                {deleting ? t("Deleting...", "جارِ الحذف...") : t("Delete", "حذف")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Report Modal ──────────────────────────────────────── */}
       {reportMsgId && (

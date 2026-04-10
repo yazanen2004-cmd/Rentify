@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useAppStore } from "@/store/useAppStore";
-import { useAuthGuard } from "@/hooks/useAuthGuard";
 
 const API_BASE = typeof window !== "undefined"
   ? (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000")
@@ -45,18 +44,17 @@ function timeAgo(dateStr: string, lang: string) {
 }
 
 export default function NotificationsPage() {
-  const { ready } = useAuthGuard();
-  const { lang, darkMode } = useAppStore();
+  const { lang, darkMode, user } = useAppStore();
   const router = useRouter();
   const t = (en: string, ar: string) => (lang === "ar" ? ar : en);
   const dm = darkMode;
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<string>("all"); // all, unread, message, review, booking, system, favorite
+  const [filter, setFilter] = useState<string>("all");
 
   const headers = useCallback(() => {
-    const token = useAppStore.getState().token;
+    const token = useAppStore.getState().token || localStorage.getItem("rentify_token");
     return { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) };
   }, []);
 
@@ -70,6 +68,17 @@ export default function NotificationsPage() {
     } catch {} finally { setLoading(false); }
   }, [headers]);
 
+  // Mark a single notification as read
+  const markOneRead = async (id: number) => {
+    try {
+      await fetch(`${API_BASE}/api/settings/notifications/read`, {
+        method: "PATCH", headers: headers(),
+        body: JSON.stringify({ ids: [id] }),
+      });
+      setNotifications(prev => prev.map(n => n.id === id ? { ...n, is_read: true } : n));
+    } catch {}
+  };
+
   const markAllRead = async () => {
     try {
       await fetch(`${API_BASE}/api/settings/notifications/read`, {
@@ -80,9 +89,27 @@ export default function NotificationsPage() {
     } catch {}
   };
 
-  useEffect(() => { if (ready) fetchNotifications(); }, [ready, fetchNotifications]);
+  // Delete a notification
+  const deleteNotification = async (id: number) => {
+    try {
+      await fetch(`${API_BASE}/api/settings/notifications/${id}`, {
+        method: "DELETE", headers: headers(),
+      });
+      setNotifications(prev => prev.filter(n => n.id !== id));
+    } catch {}
+  };
 
-  if (!ready) return null;
+  // Handle clicking a notification: mark as read, then navigate
+  const handleNotificationClick = (n: Notification) => {
+    if (!n.is_read) markOneRead(n.id);
+    if (n.link) router.push(n.link);
+  };
+
+  useEffect(() => {
+    const token = useAppStore.getState().token || localStorage.getItem("rentify_token");
+    if (!token) { router.push("/login"); return; }
+    fetchNotifications();
+  }, [fetchNotifications, router]);
 
   const filtered = filter === "all"
     ? notifications
@@ -175,49 +202,68 @@ export default function NotificationsPage() {
             {filtered.map(n => {
               const cfg = TYPE_CONFIG[n.type] || TYPE_CONFIG.system;
               return (
-                <button
+                <div
                   key={n.id}
-                  onClick={() => { if (n.link) router.push(n.link); }}
-                  className={`w-full flex items-start gap-3.5 p-4 rounded-2xl text-start transition-all ${
+                  className={`group flex items-start gap-3.5 p-4 rounded-2xl text-start transition-all ${
                     !n.is_read
                       ? (dm ? "bg-zinc-800/60 hover:bg-zinc-800" : "bg-white shadow-sm hover:shadow-md border border-zinc-200")
                       : (dm ? "hover:bg-zinc-800/30" : "hover:bg-white/80")
                   }`}
                 >
-                  {/* Icon */}
-                  <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5"
-                    style={{ background: dm ? cfg.darkBg : cfg.bg }}
+                  {/* Clickable content area */}
+                  <button
+                    onClick={() => handleNotificationClick(n)}
+                    className="flex items-start gap-3.5 flex-1 min-w-0 text-start"
                   >
-                    <span
-                      className="material-symbols-outlined text-lg"
-                      style={{ color: dm ? cfg.darkColor : cfg.color, fontVariationSettings: "'FILL' 1" }}
+                    {/* Icon */}
+                    <div
+                      className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5"
+                      style={{ background: dm ? cfg.darkBg : cfg.bg }}
                     >
-                      {cfg.icon}
-                    </span>
-                  </div>
+                      <span
+                        className="material-symbols-outlined text-lg"
+                        style={{ color: dm ? cfg.darkColor : cfg.color, fontVariationSettings: "'FILL' 1" }}
+                      >
+                        {cfg.icon}
+                      </span>
+                    </div>
 
-                  {/* Content */}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2">
+                    {/* Content */}
+                    <div className="flex-1 min-w-0">
                       <p className={`text-sm font-semibold leading-tight ${
                         !n.is_read ? "" : (dm ? "text-zinc-400" : "text-zinc-500")
                       }`} style={{ fontFamily: "var(--font-headline)" }}>
                         {lang === "ar" ? n.title_ar : n.title}
                       </p>
-                      {!n.is_read && (
-                        <div className="w-2.5 h-2.5 rounded-full shrink-0 mt-1"
-                          style={{ background: dm ? "#fbbf24" : "#ba0036" }} />
-                      )}
+                      <p className={`text-xs mt-1 leading-relaxed ${dm ? "text-zinc-500" : "text-zinc-400"}`}>
+                        {lang === "ar" ? n.message_ar : n.message}
+                      </p>
+                      <p className={`text-[11px] mt-1.5 font-medium ${dm ? "text-zinc-600" : "text-zinc-300"}`}>
+                        {timeAgo(n.created_at, lang)}
+                      </p>
                     </div>
-                    <p className={`text-xs mt-1 leading-relaxed ${dm ? "text-zinc-500" : "text-zinc-400"}`}>
-                      {lang === "ar" ? n.message_ar : n.message}
-                    </p>
-                    <p className={`text-[11px] mt-1.5 font-medium ${dm ? "text-zinc-600" : "text-zinc-300"}`}>
-                      {timeAgo(n.created_at, lang)}
-                    </p>
+                  </button>
+
+                  {/* Right side: unread dot OR delete button */}
+                  <div className="flex items-center shrink-0 mt-1">
+                    {!n.is_read ? (
+                      <div
+                        className="w-2.5 h-2.5 rounded-full"
+                        style={{ background: dm ? "#fbbf24" : "#ba0036" }}
+                      />
+                    ) : (
+                      <button
+                        onClick={() => deleteNotification(n.id)}
+                        className={`p-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-all ${
+                          dm ? "hover:bg-red-950/30 text-zinc-600 hover:text-red-400" : "hover:bg-red-50 text-zinc-300 hover:text-red-500"
+                        }`}
+                        title={t("Delete", "حذف")}
+                      >
+                        <span className="material-symbols-outlined text-lg">delete</span>
+                      </button>
+                    )}
                   </div>
-                </button>
+                </div>
               );
             })}
           </div>

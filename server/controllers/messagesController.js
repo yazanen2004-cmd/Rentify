@@ -333,4 +333,24 @@ const warnReportedUser = async (req, res) => {
   }
 };
 
-module.exports = { getConversations, getThread, sendMessage, markAsRead, reportMessage, getReports, updateReportStatus, deleteReportedMessage, banReportedUser, warnReportedUser };
+// @desc    Delete a conversation (all messages between user and partner)
+// @route   DELETE /api/messages/:partnerId
+const deleteConversation = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const partnerId = parseInt(req.params.partnerId);
+    if (isNaN(partnerId)) {
+      return res.status(400).json({ success: false, error: 'Invalid partner ID' });
+    }
+    await db.query(
+      'DELETE FROM messages WHERE (sender_id = $1 AND receiver_id = $2) OR (sender_id = $2 AND receiver_id = $1)',
+      [userId, partnerId]
+    );
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Error in deleteConversation:', err.message);
+    res.status(500).json({ success: false, error: 'Server Error' });
+  }
+};
+
+module.exports = { getConversations, getThread, sendMessage, markAsRead, reportMessage, getReports, updateReportStatus, deleteReportedMessage, banReportedUser, warnReportedUser, deleteConversation };

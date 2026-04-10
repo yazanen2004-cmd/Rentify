@@ -43,8 +43,9 @@ function PaymentInner() {
   const { ready } = useAuthGuard();
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { lang, addBooking, user } = useAppStore();
+  const { lang, darkMode, addBooking, user } = useAppStore();
   const t = (en: string, ar: string) => lang === "ar" ? ar : en;
+  const dm = darkMode;
 
   const propertyId = searchParams.get("id") ?? "";
   const checkin    = searchParams.get("checkin") ?? "";
@@ -128,35 +129,44 @@ function PaymentInner() {
   if (!ready) return null;
 
   if (success) return (
-    <div className="min-h-screen flex flex-col bg-[#fcf9f8]">
+    <div className={`min-h-screen flex flex-col ${dm ? "bg-[#0f0f10]" : "bg-[#fcf9f8]"}`}>
       <Navbar searchBar={false} />
       <div className="flex-1 flex items-center justify-center px-4 py-16">
         <div className="text-center max-w-sm">
           <div
             className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 shadow-xl"
-            style={{ background: "linear-gradient(135deg, #ba0036, #FF385C)", boxShadow: "0 8px 32px rgba(186,0,54,0.35)" }}
+            style={{
+              background: dm ? "linear-gradient(135deg, #b45309, #d97706)" : "linear-gradient(135deg, #ba0036, #FF385C)",
+              boxShadow: dm ? "0 8px 32px rgba(180,83,9,0.35)" : "0 8px 32px rgba(186,0,54,0.35)",
+            }}
           >
             <span className="material-symbols-outlined text-white" style={{ fontSize: 40, fontVariationSettings: "'FILL' 1" }}>check_circle</span>
           </div>
-          <h1 className="text-2xl font-extrabold text-zinc-900 mb-2" style={{ fontFamily: "var(--font-headline)" }}>
+          <h1 className={`text-2xl font-extrabold mb-2 ${dm ? "text-white" : "text-zinc-900"}`} style={{ fontFamily: "var(--font-headline)" }}>
             {t("Booking Confirmed!", "تم تأكيد الحجز!")}
           </h1>
-          <p className="text-zinc-500 text-sm mb-2">
+          <p className={`text-sm mb-2 ${dm ? "text-zinc-400" : "text-zinc-500"}`}>
             {t("Your reservation has been placed successfully.", "تم إتمام حجزك بنجاح.")}
           </p>
           {property && (
-            <p className="text-zinc-400 text-xs mb-6">
+            <p className={`text-xs mb-6 ${dm ? "text-zinc-500" : "text-zinc-400"}`}>
               {lang === "ar" ? property.titleAr : property.title}
               {checkin && checkout && (
                 <> · {fmtDate(checkin, lang)} → {fmtDate(checkout, lang)}</>
               )}
             </p>
           )}
-          <div className="flex items-center justify-center gap-3 mb-8 p-4 rounded-2xl" style={{ background: "linear-gradient(110deg, #fff5f7, #fff0f3)", border: "1px solid rgba(186,0,54,0.12)" }}>
-            <span className="material-symbols-outlined text-[#ba0036]" style={{ fontVariationSettings: "'FILL' 1" }}>confirmation_number</span>
+          <div
+            className="flex items-center justify-center gap-3 mb-8 p-4 rounded-2xl"
+            style={{
+              background: dm ? "linear-gradient(110deg, rgba(251,191,36,0.06), rgba(180,83,9,0.08))" : "linear-gradient(110deg, #fff5f7, #fff0f3)",
+              border: dm ? "1px solid rgba(251,191,36,0.15)" : "1px solid rgba(186,0,54,0.12)",
+            }}
+          >
+            <span className="material-symbols-outlined" style={{ color: dm ? "#fbbf24" : "#ba0036", fontVariationSettings: "'FILL' 1" }}>confirmation_number</span>
             <div className="text-start">
-              <p className="text-xs text-zinc-400">{t("Booking reference", "رقم الحجز")}</p>
-              <p className="font-extrabold text-zinc-800 tracking-widest text-sm" style={{ fontFamily: "var(--font-headline)" }}>
+              <p className={`text-xs ${dm ? "text-zinc-500" : "text-zinc-400"}`}>{t("Booking reference", "رقم الحجز")}</p>
+              <p className={`font-extrabold tracking-widest text-sm ${dm ? "text-zinc-200" : "text-zinc-800"}`} style={{ fontFamily: "var(--font-headline)" }}>
                 {bookingRef}
               </p>
             </div>
@@ -165,14 +175,28 @@ function PaymentInner() {
             <Link
               href={property?.hostId ? `/inbox?chatWith=${encodeURIComponent(property.hostId)}` : "/inbox"}
               className="block w-full py-3.5 rounded-xl text-white font-bold text-sm text-center transition-all"
-              style={{ background: "linear-gradient(135deg, #ba0036, #FF385C)", boxShadow: "0 6px 20px rgba(186,0,54,0.3)", fontFamily: "var(--font-headline)" }}
+              style={{
+                background: dm ? "linear-gradient(135deg, #b45309, #d97706)" : "linear-gradient(135deg, #ba0036, #FF385C)",
+                boxShadow: dm ? "0 6px 20px rgba(180,83,9,0.3)" : "0 6px 20px rgba(186,0,54,0.3)",
+                fontFamily: "var(--font-headline)",
+              }}
             >
               {t("Message your host", "راسل مضيفك")}
             </Link>
-            <Link href="/trips" className="block w-full py-3.5 rounded-xl font-bold text-sm text-center border border-zinc-200 text-zinc-600 hover:bg-zinc-50 transition-colors">
+            <Link
+              href="/trips"
+              className={`block w-full py-3.5 rounded-xl font-bold text-sm text-center border transition-colors ${
+                dm ? "border-zinc-700 text-zinc-300 hover:bg-zinc-800" : "border-zinc-200 text-zinc-600 hover:bg-zinc-50"
+              }`}
+            >
               {t("View My Bookings", "عرض حجوزاتي")}
             </Link>
-            <Link href="/" className="block w-full py-3.5 rounded-xl font-bold text-sm text-center border border-zinc-200 text-zinc-600 hover:bg-zinc-50 transition-colors">
+            <Link
+              href="/"
+              className={`block w-full py-3.5 rounded-xl font-bold text-sm text-center border transition-colors ${
+                dm ? "border-zinc-700 text-zinc-300 hover:bg-zinc-800" : "border-zinc-200 text-zinc-600 hover:bg-zinc-50"
+              }`}
+            >
               {t("Back to Home", "العودة للرئيسية")}
             </Link>
           </div>
@@ -182,11 +206,11 @@ function PaymentInner() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#fcf9f8]">
+    <div className={`min-h-screen flex flex-col ${dm ? "bg-[#0f0f10]" : "bg-[#fcf9f8]"}`}>
       <Navbar searchBar={false} />
 
       <main className="max-w-4xl mx-auto w-full px-4 py-8 flex-1">
-        <h1 className="text-2xl font-extrabold text-zinc-900 mb-8" style={{ fontFamily: "var(--font-headline)" }}>
+        <h1 className={`text-2xl font-extrabold mb-8 ${dm ? "text-white" : "text-zinc-900"}`} style={{ fontFamily: "var(--font-headline)" }}>
           {t("Confirm and pay", "تأكيد ودفع")}
         </h1>
 
@@ -197,28 +221,34 @@ function PaymentInner() {
 
             {/* Dates summary */}
             {checkin && checkout && (
-              <div className="flex items-center gap-3 rounded-2xl p-4 mb-6 border" style={{ background: "linear-gradient(110deg, #fff5f7, #fff8f9)", borderColor: "rgba(186,0,54,0.12)" }}>
-                <span className="material-symbols-outlined text-[#ba0036]" style={{ fontVariationSettings: "'FILL' 1" }}>date_range</span>
+              <div
+                className="flex items-center gap-3 rounded-2xl p-4 mb-6 border"
+                style={{
+                  background: dm ? "linear-gradient(110deg, rgba(251,191,36,0.05), rgba(180,83,9,0.07))" : "linear-gradient(110deg, #fff5f7, #fff8f9)",
+                  borderColor: dm ? "rgba(251,191,36,0.15)" : "rgba(186,0,54,0.12)",
+                }}
+              >
+                <span className="material-symbols-outlined" style={{ color: dm ? "#fbbf24" : "#ba0036", fontVariationSettings: "'FILL' 1" }}>date_range</span>
                 <div className="flex-1 flex items-center gap-4 text-sm">
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">{t("Check-in", "الوصول")}</p>
-                    <p className="font-bold text-zinc-800">{fmtDate(checkin, lang)}</p>
+                    <p className={`text-[10px] font-bold uppercase tracking-widest ${dm ? "text-zinc-500" : "text-zinc-400"}`}>{t("Check-in", "الوصول")}</p>
+                    <p className={`font-bold ${dm ? "text-zinc-200" : "text-zinc-800"}`}>{fmtDate(checkin, lang)}</p>
                   </div>
-                  <span className="material-symbols-outlined text-zinc-300" style={{ fontSize: 18 }}>arrow_forward</span>
+                  <span className={`material-symbols-outlined ${dm ? "text-zinc-600" : "text-zinc-300"}`} style={{ fontSize: 18 }}>arrow_forward</span>
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">{t("Check-out", "المغادرة")}</p>
-                    <p className="font-bold text-zinc-800">{fmtDate(checkout, lang)}</p>
+                    <p className={`text-[10px] font-bold uppercase tracking-widest ${dm ? "text-zinc-500" : "text-zinc-400"}`}>{t("Check-out", "المغادرة")}</p>
+                    <p className={`font-bold ${dm ? "text-zinc-200" : "text-zinc-800"}`}>{fmtDate(checkout, lang)}</p>
                   </div>
                 </div>
-                <span className="text-xs font-bold text-[#ba0036] bg-red-50 px-2.5 py-1 rounded-full">
+                <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${dm ? "text-amber-400 bg-amber-950/30" : "text-[#ba0036] bg-red-50"}`}>
                   {unitCount} {unitLabel}
                 </span>
               </div>
             )}
 
             {/* Payment method */}
-            <section className="bg-white rounded-2xl border border-zinc-100 shadow-sm p-6 mb-5">
-              <h2 className="font-extrabold text-base mb-4" style={{ fontFamily: "var(--font-headline)" }}>
+            <section className={`rounded-2xl border shadow-sm p-6 mb-5 ${dm ? "bg-[#1a1a1d] border-zinc-800" : "bg-white border-zinc-100"}`}>
+              <h2 className={`font-extrabold text-base mb-4 ${dm ? "text-white" : ""}`} style={{ fontFamily: "var(--font-headline)" }}>
                 {t("Payment method", "طريقة الدفع")}
               </h2>
 
@@ -233,32 +263,38 @@ function PaymentInner() {
                       onClick={() => setPayMethod(method)}
                       className="flex items-center gap-3 px-4 py-3.5 rounded-xl border-2 text-start transition-all"
                       style={{
-                        borderColor: active ? "#ba0036" : "#e4e4e7",
-                        background: active ? "linear-gradient(110deg, #fff5f7, #fff0f3)" : "#fafafa",
-                        boxShadow: active ? "0 0 0 1px #ba0036, 0 4px 14px rgba(186,0,54,0.1)" : "none",
+                        borderColor: active
+                          ? (dm ? "#d97706" : "#ba0036")
+                          : (dm ? "#3f3f46" : "#e4e4e7"),
+                        background: active
+                          ? (dm ? "linear-gradient(110deg, rgba(251,191,36,0.06), rgba(180,83,9,0.08))" : "linear-gradient(110deg, #fff5f7, #fff0f3)")
+                          : (dm ? "#111113" : "#fafafa"),
+                        boxShadow: active
+                          ? (dm ? "0 0 0 1px #d97706, 0 4px 14px rgba(180,83,9,0.15)" : "0 0 0 1px #ba0036, 0 4px 14px rgba(186,0,54,0.1)")
+                          : "none",
                       }}
                     >
                       <div
                         className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
                         style={{
                           background: active
-                            ? "linear-gradient(135deg, #ba0036, #FF385C)"
-                            : "#f0f0f0",
-                          boxShadow: active ? "0 3px 10px rgba(186,0,54,0.3)" : "none",
+                            ? (dm ? "linear-gradient(135deg, #b45309, #d97706)" : "linear-gradient(135deg, #ba0036, #FF385C)")
+                            : (dm ? "#27272a" : "#f0f0f0"),
+                          boxShadow: active ? (dm ? "0 3px 10px rgba(180,83,9,0.3)" : "0 3px 10px rgba(186,0,54,0.3)") : "none",
                         }}
                       >
                         <span
                           className="material-symbols-outlined"
-                          style={{ fontSize: 18, color: active ? "white" : "#aaa", fontVariationSettings: "'FILL' 1" }}
+                          style={{ fontSize: 18, color: active ? "white" : (dm ? "#71717a" : "#aaa"), fontVariationSettings: "'FILL' 1" }}
                         >
                           {method === "card" ? "credit_card" : "payments"}
                         </span>
                       </div>
                       <div>
-                        <p className="text-sm font-bold" style={{ color: active ? "#ba0036" : "#3f3f46" }}>
+                        <p className="text-sm font-bold" style={{ color: active ? (dm ? "#fbbf24" : "#ba0036") : (dm ? "#d4d4d8" : "#3f3f46") }}>
                           {method === "card" ? t("Credit / Debit Card", "بطاقة ائتمان/خصم") : t("Cash on Arrival", "دفع نقدي")}
                         </p>
-                        <p className="text-[10px] text-zinc-400 mt-0.5">
+                        <p className={`text-[10px] mt-0.5 ${dm ? "text-zinc-500" : "text-zinc-400"}`}>
                           {method === "card" ? t("Visa, Mastercard, Amex", "فيزا، ماستركارد، أمكس") : t("Pay at check-in", "الدفع عند الوصول")}
                         </p>
                       </div>
@@ -362,12 +398,12 @@ function PaymentInner() {
                   </span>
                 </div>
 
-                <span className="text-xs text-zinc-400 ms-1">{t("& more", "وغيرها")}</span>
+                <span className={`text-xs ms-1 ${dm ? "text-zinc-500" : "text-zinc-400"}`}>{t("& more", "وغيرها")}</span>
               </div>
 
               {/* Card number */}
               <div className="mb-4">
-                <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider block mb-1.5">
+                <label className={`text-xs font-bold uppercase tracking-wider block mb-1.5 ${dm ? "text-zinc-400" : "text-zinc-500"}`}>
                   {t("Card number", "رقم البطاقة")}
                 </label>
                 <div className="relative">
@@ -379,10 +415,10 @@ function PaymentInner() {
                     maxLength={19}
                     onChange={e => setCardNum(formatCard(e.target.value))}
                     onBlur={() => setTouched(p => ({ ...p, cardNum: true }))}
-                    className={`payment-input w-full rounded-xl px-4 py-3 text-sm font-mono tracking-widest bg-zinc-50${touched.cardNum && errors.cardNum ? " error" : ""}`}
+                    className={`payment-input w-full rounded-xl px-4 py-3 text-sm font-mono tracking-widest ${dm ? "bg-zinc-800/60 text-zinc-200 border-zinc-700" : "bg-zinc-50"}${touched.cardNum && errors.cardNum ? " error" : ""}`}
                   />
                   <span
-                    className="material-symbols-outlined absolute end-3 top-1/2 -translate-y-1/2 text-zinc-300"
+                    className={`material-symbols-outlined absolute end-3 top-1/2 -translate-y-1/2 ${dm ? "text-zinc-600" : "text-zinc-300"}`}
                     style={{ fontSize: 20, fontVariationSettings: "'FILL' 1" }}
                   >
                     credit_card
@@ -395,7 +431,7 @@ function PaymentInner() {
 
               {/* Name on card */}
               <div className="mb-4">
-                <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider block mb-1.5">
+                <label className={`text-xs font-bold uppercase tracking-wider block mb-1.5 ${dm ? "text-zinc-400" : "text-zinc-500"}`}>
                   {t("Name on card", "الاسم على البطاقة")}
                 </label>
                 <input
@@ -404,7 +440,7 @@ function PaymentInner() {
                   placeholder={t("e.g. Ahmad Al-Rashid", "مثال: أحمد الراشد")}
                   onChange={e => setCardName(e.target.value)}
                   onBlur={() => setTouched(p => ({ ...p, cardName: true }))}
-                  className={`payment-input w-full rounded-xl px-4 py-3 text-sm bg-zinc-50${touched.cardName && errors.cardName ? " error" : ""}`}
+                  className={`payment-input w-full rounded-xl px-4 py-3 text-sm ${dm ? "bg-zinc-800/60 text-zinc-200 border-zinc-700" : "bg-zinc-50"}${touched.cardName && errors.cardName ? " error" : ""}`}
                 />
                 {touched.cardName && errors.cardName && (
                   <p className="text-[11px] text-[#ba0036] mt-1 font-semibold">{errors.cardName}</p>
@@ -414,7 +450,7 @@ function PaymentInner() {
               {/* Expiry + CVV */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider block mb-1.5">
+                  <label className={`text-xs font-bold uppercase tracking-wider block mb-1.5 ${dm ? "text-zinc-400" : "text-zinc-500"}`}>
                     {t("Expiry date", "تاريخ الانتهاء")}
                   </label>
                   <input
@@ -425,14 +461,14 @@ function PaymentInner() {
                     maxLength={5}
                     onChange={e => setExpiry(formatExpiry(e.target.value))}
                     onBlur={() => setTouched(p => ({ ...p, expiry: true }))}
-                    className={`payment-input w-full rounded-xl px-4 py-3 text-sm bg-zinc-50 font-mono tracking-widest${touched.expiry && errors.expiry ? " error" : ""}`}
+                    className={`payment-input w-full rounded-xl px-4 py-3 text-sm ${dm ? "bg-zinc-800/60 text-zinc-200 border-zinc-700" : "bg-zinc-50"} font-mono tracking-widest${touched.expiry && errors.expiry ? " error" : ""}`}
                   />
                   {touched.expiry && errors.expiry && (
                     <p className="text-[11px] text-[#ba0036] mt-1 font-semibold">{errors.expiry}</p>
                   )}
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider block mb-1.5">
+                  <label className={`text-xs font-bold uppercase tracking-wider block mb-1.5 ${dm ? "text-zinc-400" : "text-zinc-500"}`}>
                     {t("Security code", "رمز الأمان")}
                   </label>
                   <div className="relative">
@@ -444,9 +480,9 @@ function PaymentInner() {
                       maxLength={isAmex ? 4 : 3}
                       onChange={e => setCvv(e.target.value.replace(/\D/g, ""))}
                       onBlur={() => setTouched(p => ({ ...p, cvv: true }))}
-                      className={`payment-input w-full rounded-xl px-4 py-3 text-sm bg-zinc-50 font-mono tracking-widest${touched.cvv && errors.cvv ? " error" : ""}`}
+                      className={`payment-input w-full rounded-xl px-4 py-3 text-sm ${dm ? "bg-zinc-800/60 text-zinc-200 border-zinc-700" : "bg-zinc-50"} font-mono tracking-widest${touched.cvv && errors.cvv ? " error" : ""}`}
                     />
-                    <span className="material-symbols-outlined absolute end-3 top-1/2 -translate-y-1/2 text-zinc-300" style={{ fontSize: 16 }}>lock</span>
+                    <span className={`material-symbols-outlined absolute end-3 top-1/2 -translate-y-1/2 ${dm ? "text-zinc-600" : "text-zinc-300"}`} style={{ fontSize: 16 }}>lock</span>
                   </div>
                   {touched.cvv && errors.cvv && (
                     <p className="text-[11px] text-[#ba0036] mt-1 font-semibold">{errors.cvv}</p>
@@ -458,13 +494,13 @@ function PaymentInner() {
             </section>
 
             {/* Cancellation policy */}
-            <section className="bg-white rounded-2xl border border-zinc-100 shadow-sm p-6 mb-5">
-              <h2 className="font-extrabold text-base mb-3" style={{ fontFamily: "var(--font-headline)" }}>
+            <section className={`rounded-2xl border shadow-sm p-6 mb-5 ${dm ? "bg-[#1a1a1d] border-zinc-800" : "bg-white border-zinc-100"}`}>
+              <h2 className={`font-extrabold text-base mb-3 ${dm ? "text-white" : ""}`} style={{ fontFamily: "var(--font-headline)" }}>
                 {t("Cancellation policy", "سياسة الإلغاء")}
               </h2>
               <div className="flex items-start gap-3">
-                <span className="material-symbols-outlined text-[#ba0036] mt-0.5" style={{ fontSize: 20, fontVariationSettings: "'FILL' 1" }}>event_busy</span>
-                <p className="text-sm text-zinc-500 leading-relaxed">
+                <span className="material-symbols-outlined mt-0.5" style={{ fontSize: 20, color: dm ? "#fbbf24" : "#ba0036", fontVariationSettings: "'FILL' 1" }}>event_busy</span>
+                <p className={`text-sm leading-relaxed ${dm ? "text-zinc-400" : "text-zinc-500"}`}>
                   {t(
                     "Free cancellation before 48 hours of check-in. After that, this booking is non-refundable.",
                     "إلغاء مجاني قبل 48 ساعة من تسجيل الوصول. بعد ذلك، هذا الحجز غير قابل للاسترداد."
@@ -479,15 +515,15 @@ function PaymentInner() {
                 onClick={() => setAgreed(a => !a)}
                 className="mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-all"
                 style={{
-                  borderColor: agreed ? "#ba0036" : "#d4d4d8",
-                  background: agreed ? "linear-gradient(135deg, #ba0036, #FF385C)" : "white",
-                  boxShadow: agreed ? "0 2px 8px rgba(186,0,54,0.3)" : "none",
+                  borderColor: agreed ? (dm ? "#d97706" : "#ba0036") : (dm ? "#52525b" : "#d4d4d8"),
+                  background: agreed ? (dm ? "linear-gradient(135deg, #b45309, #d97706)" : "linear-gradient(135deg, #ba0036, #FF385C)") : (dm ? "#27272a" : "white"),
+                  boxShadow: agreed ? (dm ? "0 2px 8px rgba(180,83,9,0.3)" : "0 2px 8px rgba(186,0,54,0.3)") : "none",
                 }}
               >
                 {agreed && <span className="material-symbols-outlined text-white" style={{ fontSize: 13, fontVariationSettings: "'FILL' 1" }}>check</span>}
               </div>
               <div className="flex-1">
-                <p className="text-sm text-zinc-500 leading-relaxed">
+                <p className={`text-sm leading-relaxed ${dm ? "text-zinc-400" : "text-zinc-500"}`}>
                   {lang === "ar" ? (
                     <>
                       أوافق على{" "}
@@ -574,9 +610,9 @@ function PaymentInner() {
               style={{
                 fontFamily: "var(--font-headline)",
                 background: isValid
-                  ? "linear-gradient(135deg, #ba0036, #FF385C)"
-                  : "linear-gradient(135deg, #d4d4d8, #a1a1aa)",
-                boxShadow: isValid ? "0 8px 28px rgba(186,0,54,0.35)" : "none",
+                  ? (dm ? "linear-gradient(135deg, #b45309, #d97706)" : "linear-gradient(135deg, #ba0036, #FF385C)")
+                  : (dm ? "linear-gradient(135deg, #3f3f46, #52525b)" : "linear-gradient(135deg, #d4d4d8, #a1a1aa)"),
+                boxShadow: isValid ? (dm ? "0 8px 28px rgba(180,83,9,0.35)" : "0 8px 28px rgba(186,0,54,0.35)") : "none",
                 transition: "all 0.3s ease",
               }}
             >
@@ -595,7 +631,7 @@ function PaymentInner() {
               )}
             </button>
 
-            <p className="text-center text-xs text-zinc-400 mt-3 flex items-center justify-center gap-1">
+            <p className={`text-center text-xs mt-3 flex items-center justify-center gap-1 ${dm ? "text-zinc-600" : "text-zinc-400"}`}>
               <span className="material-symbols-outlined" style={{ fontSize: 13 }}>shield</span>
               {t("Your payment info is encrypted and secure.", "معلومات دفعك مشفرة وآمنة.")}
             </p>
@@ -603,7 +639,7 @@ function PaymentInner() {
 
           {/* ── RIGHT: Booking summary ──────────────────────────── */}
           <div className="w-full md:w-80 shrink-0">
-            <div className="sticky top-28 bg-white border border-zinc-100 rounded-2xl shadow-md overflow-hidden">
+            <div className={`sticky top-28 rounded-2xl shadow-md overflow-hidden border ${dm ? "bg-[#1a1a1d] border-zinc-800" : "bg-white border-zinc-100"}`}>
               {/* Property image */}
               {property && (
                 <div className="relative h-44">
@@ -624,33 +660,33 @@ function PaymentInner() {
                 {/* Rating row */}
                 {property && (
                   <div className="flex items-center gap-1 mb-4 text-sm">
-                    <span className="material-symbols-outlined text-sm text-[#ba0036]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-                    <span className="font-bold text-zinc-800">{property.rating ?? "4.90"}</span>
-                    <span className="text-zinc-400 text-xs">· {property.reviewCount ?? 24} {t("reviews", "تقييم")}</span>
+                    <span className="material-symbols-outlined text-sm" style={{ color: dm ? "#fbbf24" : "#ba0036", fontVariationSettings: "'FILL' 1" }}>star</span>
+                    <span className={`font-bold ${dm ? "text-zinc-200" : "text-zinc-800"}`}>{property.rating ?? "4.90"}</span>
+                    <span className={`text-xs ${dm ? "text-zinc-500" : "text-zinc-400"}`}>· {property.reviewCount ?? 24} {t("reviews", "تقييم")}</span>
                   </div>
                 )}
 
                 {/* Price breakdown */}
                 <div className="space-y-2.5 text-sm">
-                  <div className="flex justify-between text-zinc-600">
+                  <div className={`flex justify-between ${dm ? "text-zinc-400" : "text-zinc-600"}`}>
                     <span>{price} JOD × {unitCount} {unitLabel}</span>
                     <span className="font-semibold">{price * unitCount} JOD</span>
                   </div>
-                  <div className="flex justify-between text-zinc-600">
+                  <div className={`flex justify-between ${dm ? "text-zinc-400" : "text-zinc-600"}`}>
                     <span>{t("Service fee", "رسوم الخدمة")}</span>
                     <span className="font-semibold">{fee} JOD</span>
                   </div>
                   <div
-                    className="flex justify-between font-extrabold text-base pt-3 border-t"
-                    style={{ borderTopColor: "#f0f0f0" }}
+                    className={`flex justify-between font-extrabold text-base pt-3 border-t ${dm ? "border-zinc-800 text-white" : ""}`}
+                    style={dm ? undefined : { borderTopColor: "#f0f0f0" }}
                   >
                     <span>{t("Total", "المجموع")}</span>
-                    <span style={{ color: "#ba0036" }}>{total} JOD</span>
+                    <span style={{ color: dm ? "#fbbf24" : "#ba0036" }}>{total} JOD</span>
                   </div>
                 </div>
 
                 {/* Security badges */}
-                <div className="mt-5 pt-4 border-t border-zinc-100 flex items-center justify-center gap-5">
+                <div className={`mt-5 pt-4 border-t flex items-center justify-center gap-5 ${dm ? "border-zinc-800" : "border-zinc-100"}`}>
                   {[
                     { icon: "shield",        label: t("Secure", "آمن"),        color: "#16a34a", bg: "rgba(22,163,74,0.1)"  },
                     { icon: "verified_user", label: t("Protected", "محمي"),    color: "#2563eb", bg: "rgba(37,99,235,0.1)"  },

@@ -37,8 +37,12 @@ function firstWeekday(year: number, month: number) {
 }
 
 export default function SmartDateRangePicker({ rentType = "daily", pricePerUnit, onDatesChange }: Props) {
-  const { lang } = useAppStore();
+  const { lang, darkMode: dm } = useAppStore();
   const t = (en: string, ar: string) => lang === "ar" ? ar : en;
+  const ac = dm ? "#fbbf24" : "#ba0036";
+  const acGrad = dm ? "linear-gradient(135deg, #b45309, #d97706)" : "linear-gradient(135deg, #ba0036, #FF385C)";
+  const acTint = dm ? "rgba(251,191,36,0.1)" : "rgba(186,0,54,0.08)";
+  const acShadow = dm ? "0 2px 10px rgba(180,83,9,0.4)" : "0 2px 10px rgba(186,0,54,0.4)";
 
   const today = startOfDay(new Date());
   const [viewYear, setViewYear] = useState(today.getFullYear());
@@ -200,31 +204,29 @@ export default function SmartDateRangePicker({ rentType = "daily", pricePerUnit,
   return (
     <div className="mb-4">
       {/* Input Row */}
-      <div className="grid grid-cols-2 rounded-xl overflow-hidden border-2 transition-all mb-3" style={{ borderColor: open ? "#ba0036" : "#e4e4e7" }}>
-        {/* Start Date/Month/Year */}
+      <div className="grid grid-cols-2 rounded-xl overflow-hidden border-2 transition-all mb-3" style={{ borderColor: open ? ac : (dm ? "#3f3f46" : "#e4e4e7") }}>
         <button
           type="button"
           onClick={() => { setPicking("in"); setOpen(true); }}
-          className="flex flex-col items-start px-3 py-2.5 text-start hover:bg-zinc-50 transition-colors border-e border-zinc-200"
+          className={`flex flex-col items-start px-3 py-2.5 text-start transition-colors border-e ${dm ? "hover:bg-zinc-800 border-zinc-700" : "hover:bg-zinc-50 border-zinc-200"}`}
         >
-          <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-0.5">
+          <span className={`text-[10px] font-bold uppercase tracking-widest mb-0.5 ${dm ? "text-zinc-500" : "text-zinc-400"}`}>
             {inputLabel}
           </span>
-          <span className={`text-sm font-bold ${checkIn ? "text-zinc-900" : "text-zinc-400"}`}>
+          <span className={`text-sm font-bold ${checkIn ? (dm ? "text-zinc-200" : "text-zinc-900") : (dm ? "text-zinc-500" : "text-zinc-400")}`}>
             {checkIn ? (rentType === "daily" ? formatDate(checkIn) : rentType === "monthly" ? formatMonth(checkIn.getFullYear(), checkIn.getMonth()) : checkIn.getFullYear()) : t("Add date", "أضف تاريخاً")}
           </span>
         </button>
 
-        {/* End Date/Month/Year */}
         <button
           type="button"
           onClick={() => { if (checkIn) { setPicking("out"); setOpen(true); } else { setPicking("in"); setOpen(true); } }}
-          className="flex flex-col items-start px-3 py-2.5 text-start hover:bg-zinc-50 transition-colors"
+          className={`flex flex-col items-start px-3 py-2.5 text-start transition-colors ${dm ? "hover:bg-zinc-800" : "hover:bg-zinc-50"}`}
         >
-          <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-0.5">
+          <span className={`text-[10px] font-bold uppercase tracking-widest mb-0.5 ${dm ? "text-zinc-500" : "text-zinc-400"}`}>
             {outputLabel}
           </span>
-          <span className={`text-sm font-bold ${checkOut ? "text-zinc-900" : "text-zinc-400"}`}>
+          <span className={`text-sm font-bold ${checkOut ? (dm ? "text-zinc-200" : "text-zinc-900") : (dm ? "text-zinc-500" : "text-zinc-400")}`}>
             {checkOut ? (rentType === "daily" ? formatDate(checkOut) : rentType === "monthly" ? formatMonth(checkOut.getFullYear(), checkOut.getMonth()) : checkOut.getFullYear()) : t("Add date", "أضف تاريخاً")}
           </span>
         </button>
@@ -232,10 +234,10 @@ export default function SmartDateRangePicker({ rentType = "daily", pricePerUnit,
 
       {/* Calendar/Month/Year Picker Panel */}
       {open && (
-        <div className="rounded-2xl border border-zinc-200 overflow-hidden shadow-xl" style={{ background: "white" }}>
+        <div className={`rounded-2xl border overflow-hidden shadow-xl ${dm ? "border-zinc-700 bg-[#1a1a1d]" : "border-zinc-200 bg-white"}`}>
           {/* Header */}
-          <div className="px-4 pt-4 pb-3" style={{ background: "linear-gradient(110deg, #1a0a0d, #2d0f17)" }}>
-            <p className="text-[10px] font-bold uppercase tracking-widest mb-1" style={{ color: "rgba(255,160,178,0.7)" }}>
+          <div className="px-4 pt-4 pb-3" style={{ background: dm ? "linear-gradient(110deg, #1a1400, #2d1f00)" : "linear-gradient(110deg, #1a0a0d, #2d0f17)" }}>
+            <p className="text-[10px] font-bold uppercase tracking-widest mb-1" style={{ color: dm ? "rgba(251,191,36,0.7)" : "rgba(255,160,178,0.7)" }}>
               {picking === "in" ? t("Select start", "اختر البداية") : t("Select end", "اختر النهاية")}
             </p>
             {rentType !== "yearly" && (
@@ -260,7 +262,7 @@ export default function SmartDateRangePicker({ rentType = "daily", pricePerUnit,
                 {/* Day names */}
                 <div className="grid grid-cols-7 mb-1">
                   {dayNames.map(d => (
-                    <div key={d} className="text-center text-[10px] font-bold text-zinc-400 py-1">
+                    <div key={d} className={`text-center text-[10px] font-bold py-1 ${dm ? "text-zinc-500" : "text-zinc-400"}`}>
                       {d}
                     </div>
                   ))}
@@ -281,7 +283,7 @@ export default function SmartDateRangePicker({ rentType = "daily", pricePerUnit,
                     return (
                       <div key={i} className="relative flex items-center justify-center">
                         {(inRange || (start && checkOut) || (end && checkIn)) && (
-                          <div className="absolute inset-y-0.5" style={{ background: "rgba(186,0,54,0.08)", left: start ? "50%" : 0, right: end ? "50%" : 0, zIndex: 0 }} />
+                          <div className="absolute inset-y-0.5" style={{ background: acTint, left: start ? "50%" : 0, right: end ? "50%" : 0, zIndex: 0 }} />
                         )}
                         <button
                           type="button"
@@ -291,10 +293,10 @@ export default function SmartDateRangePicker({ rentType = "daily", pricePerUnit,
                           onMouseLeave={() => setHover(null)}
                           className="relative z-10 w-8 h-8 flex items-center justify-center text-sm font-semibold rounded-full transition-all"
                           style={{
-                            background: isSelected ? "linear-gradient(135deg, #ba0036, #FF385C)" : isToday ? "rgba(186,0,54,0.08)" : "transparent",
-                            color: isSelected ? "white" : isPast ? "#d4d4d8" : isToday ? "#ba0036" : "#1a1a1a",
+                            background: isSelected ? acGrad : isToday ? acTint : "transparent",
+                            color: isSelected ? "white" : isPast ? (dm ? "#3f3f46" : "#d4d4d8") : isToday ? ac : (dm ? "#e4e4e7" : "#1a1a1a"),
                             fontWeight: isSelected || isToday ? 800 : 500,
-                            boxShadow: isSelected ? "0 2px 10px rgba(186,0,54,0.4)" : "none",
+                            boxShadow: isSelected ? acShadow : "none",
                             cursor: isPast ? "not-allowed" : "pointer",
                           }}
                         >
@@ -327,9 +329,9 @@ export default function SmartDateRangePicker({ rentType = "daily", pricePerUnit,
                       onClick={() => handleMonthClick(year, month)}
                       className="py-3 px-2 rounded-lg font-semibold text-sm transition-all"
                       style={{
-                        background: isSelected ? "linear-gradient(135deg, #ba0036, #FF385C)" : inRange ? "rgba(186,0,54,0.1)" : isPast ? "#f5f5f5" : "transparent",
-                        color: isSelected ? "white" : isPast ? "#d4d4d8" : "#1a1a1a",
-                        border: inRange && !isSelected ? "1px solid #ba0036" : "1px solid transparent",
+                        background: isSelected ? acGrad : inRange ? acTint : isPast ? (dm ? "#1f1f23" : "#f5f5f5") : "transparent",
+                        color: isSelected ? "white" : isPast ? (dm ? "#3f3f46" : "#d4d4d8") : (dm ? "#e4e4e7" : "#1a1a1a"),
+                        border: inRange && !isSelected ? `1px solid ${ac}` : "1px solid transparent",
                         cursor: isPast ? "not-allowed" : "pointer",
                       }}
                     >
@@ -359,9 +361,9 @@ export default function SmartDateRangePicker({ rentType = "daily", pricePerUnit,
                       onClick={() => handleYearClick(year)}
                       className="py-3 px-2 rounded-lg font-semibold text-sm transition-all"
                       style={{
-                        background: isSelected ? "linear-gradient(135deg, #ba0036, #FF385C)" : inRange ? "rgba(186,0,54,0.1)" : isPast ? "#f5f5f5" : "transparent",
-                        color: isSelected ? "white" : isPast ? "#d4d4d8" : "#1a1a1a",
-                        border: inRange && !isSelected ? "1px solid #ba0036" : "1px solid transparent",
+                        background: isSelected ? acGrad : inRange ? acTint : isPast ? (dm ? "#1f1f23" : "#f5f5f5") : "transparent",
+                        color: isSelected ? "white" : isPast ? (dm ? "#3f3f46" : "#d4d4d8") : (dm ? "#e4e4e7" : "#1a1a1a"),
+                        border: inRange && !isSelected ? `1px solid ${ac}` : "1px solid transparent",
                         cursor: isPast ? "not-allowed" : "pointer",
                       }}
                     >
@@ -373,23 +375,23 @@ export default function SmartDateRangePicker({ rentType = "daily", pricePerUnit,
             )}
 
             {/* Footer */}
-            <div className="mt-3 pt-3 border-t border-zinc-100 flex items-center justify-between">
+            <div className={`mt-3 pt-3 border-t flex items-center justify-between ${dm ? "border-zinc-700" : "border-zinc-100"}`}>
               {unitCount !== null ? (
-                <span className="text-xs font-bold text-zinc-600">
-                  <span className="material-symbols-outlined text-xs align-middle me-1 text-[#ba0036]" style={{ fontVariationSettings: "'FILL' 1" }}>
+                <span className={`text-xs font-bold ${dm ? "text-zinc-300" : "text-zinc-600"}`}>
+                  <span className="material-symbols-outlined text-xs align-middle me-1" style={{ color: ac, fontVariationSettings: "'FILL' 1" }}>
                     {rentType === "daily" ? "nights_stay" : rentType === "monthly" ? "calendar_month" : "event_repeat"}
                   </span>
                   {unitCount} {t(unitCount === 1 ? unitLabel.slice(0, -1) : unitLabel, unitLabel)}
                 </span>
               ) : (
-                <span className="text-xs text-zinc-400">
+                <span className={`text-xs ${dm ? "text-zinc-500" : "text-zinc-400"}`}>
                   {picking === "in" ? t("Pick start date", "اختر تاريخ البداية") : t("Pick end date", "اختر تاريخ النهاية")}
                 </span>
               )}
               <button
                 type="button"
                 onClick={clearDates}
-                className="text-xs font-bold underline text-zinc-400 hover:text-[#ba0036] transition-colors"
+                className={`text-xs font-bold underline transition-colors ${dm ? "text-zinc-500 hover:text-amber-400" : "text-zinc-400 hover:text-[#ba0036]"}`}
               >
                 {t("Clear", "مسح")}
               </button>

@@ -826,18 +826,18 @@ export default function DetailsPage({ params }: { params: Promise<{ id: string }
 
           {/* Right column – booking card */}
           <div className="w-full md:w-80 shrink-0">
-            <div className="sticky top-28 bg-white border border-zinc-200 rounded-2xl p-6 shadow-md">
+            <div className={`sticky top-28 rounded-2xl p-6 shadow-md border ${darkMode ? "bg-[#1a1a1d] border-zinc-800" : "bg-white border-zinc-200"}`}>
               <div className="mb-4">
-                <span className="text-2xl font-extrabold" style={{ fontFamily: "var(--font-headline)" }}>
+                <span className={`text-2xl font-extrabold ${darkMode ? "text-white" : ""}`} style={{ fontFamily: "var(--font-headline)" }}>
                   {property.priceLabel}
                 </span>
-                <span className="text-zinc-500 text-sm"> {property.pricePeriod}</span>
+                <span className={`text-sm ${darkMode ? "text-zinc-400" : "text-zinc-500"}`}> {property.pricePeriod}</span>
               </div>
 
               <div className="flex items-center gap-1 mb-6 text-sm">
-                <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-                <span className="font-semibold">{property.rating ?? "4.90"}</span>
-                <span className="text-zinc-400 ms-1">· 24 {t("reviews", "تقييم")}</span>
+                <span className="material-symbols-outlined text-sm" style={{ color: ac, fontVariationSettings: "'FILL' 1" }}>star</span>
+                <span className={`font-semibold ${darkMode ? "text-zinc-200" : ""}`}>{property.rating ?? "4.90"}</span>
+                <span className={`ms-1 ${darkMode ? "text-zinc-500" : "text-zinc-400"}`}>· 24 {t("reviews", "تقييم")}</span>
               </div>
 
               <SmartDateRangePicker
@@ -891,7 +891,7 @@ export default function DetailsPage({ params }: { params: Promise<{ id: string }
                       {datesReady ? t("Reserve", "حجز") : t("Select dates to reserve", "اختر التواريخ للحجز")}
                     </button>
 
-                    <p className="text-xs text-center text-zinc-400 mt-3">
+                    <p className={`text-xs text-center mt-3 ${darkMode ? "text-zinc-500" : "text-zinc-400"}`}>
                       {datesReady
                         ? t("You won't be charged yet", "لن تُحسب أي رسوم الآن")
                         : t("Select dates above", "اختر التواريخ أعلاه")}
@@ -915,25 +915,25 @@ export default function DetailsPage({ params }: { params: Promise<{ id: string }
                 );
 
                 return (
-                  <div className="border-t border-zinc-100 mt-5 pt-4 space-y-2 text-sm">
+                  <div className={`border-t mt-5 pt-4 space-y-2 text-sm ${darkMode ? "border-zinc-800" : "border-zinc-100"}`}>
                     {/* Subtotal Line */}
                     <div className="flex justify-between">
-                      <span className="text-zinc-600">
+                      <span className={darkMode ? "text-zinc-400" : "text-zinc-600"}>
                         {property.priceLabel} × {booking.unitCount} {booking.unitLabel}
                       </span>
-                      <span>{booking.subtotal} JOD</span>
+                      <span className={darkMode ? "text-zinc-300" : ""}>{booking.subtotal} JOD</span>
                     </div>
 
                     {/* Service Fee Line */}
                     <div className="flex justify-between">
-                      <span className="text-zinc-600">{t("Service fee", "رسوم الخدمة")}</span>
-                      <span>{booking.serviceFee} JOD</span>
+                      <span className={darkMode ? "text-zinc-400" : "text-zinc-600"}>{t("Service fee", "رسوم الخدمة")}</span>
+                      <span className={darkMode ? "text-zinc-300" : ""}>{booking.serviceFee} JOD</span>
                     </div>
 
                     {/* Total Line */}
-                    <div className="flex justify-between font-bold border-t border-zinc-100 pt-2">
+                    <div className={`flex justify-between font-bold border-t pt-2 ${darkMode ? "border-zinc-800 text-white" : "border-zinc-100"}`}>
                       <span>{t("Total", "المجموع")}</span>
-                      <span>{booking.total} JOD</span>
+                      <span style={{ color: ac }}>{booking.total} JOD</span>
                     </div>
                   </div>
                 );
