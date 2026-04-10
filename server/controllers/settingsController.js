@@ -132,8 +132,31 @@ const updatePreferences = async (req, res) => {
 // @route   GET /api/favorites
 const getFavorites = async (req, res) => {
   try {
-    const result = await db.query('SELECT property_id FROM favorites WHERE user_id = $1', [req.user.id]);
-    res.json({ success: true, data: result.rows.map(r => String(r.property_id)) });
+    const result = await db.query(`
+      SELECT
+        p.id, p.title, p.description, p.property_type, p.price_per_night,
+        p.max_guests, p.bedrooms, p.bathrooms, p.area_sqm,
+        p.location_city, p.status, p.image_url, p.latitude, p.longitude,
+        p.rent_type, p.owner_id, p.created_at,
+        COALESCE(
+          (SELECT json_agg(pi.image_url ORDER BY pi.sort_order)
+           FROM property_images pi WHERE pi.property_id = p.id),
+          '[]'::json
+        ) AS images,
+        COALESCE(
+          (SELECT ROUND(AVG(r.rating), 2) FROM reviews r WHERE r.property_id = p.id),
+          0
+        ) AS avg_rating,
+        COALESCE(
+          (SELECT COUNT(*) FROM reviews r WHERE r.property_id = p.id),
+          0
+        ) AS review_count
+      FROM favorites f
+      JOIN properties p ON p.id = f.property_id
+      WHERE f.user_id = $1
+      ORDER BY f.created_at DESC
+    `, [req.user.id]);
+    res.json({ success: true, data: result.rows });
   } catch (err) {
     console.error('Error in getFavorites:', err);
     res.status(500).json({ success: false, error: 'Server Error' });

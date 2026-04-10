@@ -5,66 +5,84 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Footer from "@/components/Footer";
 import PropertyCard from "@/components/PropertyCard";
-import { STATIC_PROPERTIES } from "@/lib/properties";
 import { useAppStore } from "@/store/useAppStore";
-import { useAuthGuard } from "@/hooks/useAuthGuard";
-import { getMainImage } from "@/lib/imageUtils";
 import type { Property } from "@/types";
 
 export default function FavouritePage() {
   const router = useRouter();
-  const { ready } = useAuthGuard();
-  const { lang, favourites, userProperties } = useAppStore();
+  const lang = useAppStore((s) => s.lang);
+  const favourites = useAppStore((s) => s.favourites);
   const t = (en: string, ar: string) => (lang === "ar" ? ar : en);
-  const [mounted, setMounted] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [properties, setProperties] = useState<Property[]>([]);
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+    const token = useAppStore.getState().token || localStorage.getItem("rentify_token");
 
-  if (!ready || !mounted) return null;
+    if (!token) {
+      router.push("/login");
+      return;
+    }
 
-  // Combine static and user-created properties, then filter by favorites
-  const staticFavourites = STATIC_PROPERTIES.filter((p) => favourites.includes(p.id));
+    fetch(`${apiBase}/api/settings/favorites`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => res.json())
+      .then((json) => {
+        if (json.success && Array.isArray(json.data)) {
+          const mapped: Property[] = json.data.map((row: Record<string, unknown>) => {
+            const price = Number(row.price_per_night) || 0;
+            const rentType = (row.rent_type as string) || "daily";
+            const period = rentType === "monthly" ? "/ month" : rentType === "yearly" ? "/ year" : "/ night";
+            const rawImages = Array.isArray(row.images)
+              ? (row.images as string[]).filter((u): u is string => typeof u === "string" && u.length > 0)
+              : [];
+            const images = rawImages.map((u) => u.startsWith("http") ? u : `${apiBase}${u}`);
+            const mainImg = row.image_url && typeof row.image_url === "string"
+              ? (row.image_url.startsWith("http") ? row.image_url : `${apiBase}${row.image_url}`)
+              : "";
+            const imgUrl = images[0] || mainImg;
 
-  // Convert UserProperty to Property type for user-created favorites
-  // Ensures main image is correctly set using centralized utility
-  const userFavourites: Property[] = userProperties
-    .filter((p) => favourites.includes(p.id))
-    .map((p) => {
-      // Use centralized image utility to get main image with fallback
-      const mainImage = getMainImage(p);
-      return {
-        id: p.id,
-        img: mainImage,                    // Always use main image
-        images: p.images,                  // Keep gallery for lightbox
-        badge: "For Rent",                 // Default badge for user properties
-        title: p.title,
-        titleAr: p.titleAr,
-        location: p.location,
-        locationAr: p.locationAr,
-        beds: p.beds,
-        baths: p.baths,
-        area: p.area,
-        priceNum: p.priceNum,
-        priceLabel: p.priceLabel,
-        pricePeriod: p.pricePeriod,
-        type: p.type,
-        description: p.description,
-        descriptionAr: p.descriptionAr,
-        amenities: p.amenities,
-      };
-    });
-
-  // Combine all favorites in correct order
-  const saved = [...staticFavourites, ...userFavourites];
+            return {
+              id: String(row.id),
+              img: imgUrl,
+              images: images.length > 0 ? images : (imgUrl ? [imgUrl] : []),
+              badge: "For Rent",
+              title: (row.title as string) || "",
+              titleAr: (row.title as string) || "",
+              location: (row.location_city as string) || "",
+              locationAr: (row.location_city as string) || "",
+              beds: Number(row.bedrooms) || 1,
+              baths: Number(row.bathrooms) || 1,
+              area: Number(row.area_sqm) || 0,
+              priceNum: price,
+              priceLabel: `${price} JOD`,
+              pricePeriod: period,
+              type: (row.property_type as string) || "Apartment",
+              rentType: rentType as "daily" | "monthly" | "yearly",
+              rating: Number(row.avg_rating) || 0,
+              reviewCount: Number(row.review_count) || 0,
+              description: (row.description as string) || "",
+              descriptionAr: (row.description as string) || "",
+              amenities: Array.isArray(row.amenities) ? row.amenities as string[] : [],
+              lat: row.latitude ? Number(row.latitude) : undefined,
+              lng: row.longitude ? Number(row.longitude) : undefined,
+              hostId: row.owner_id ? String(row.owner_id) : undefined,
+            };
+          });
+          setProperties(mapped);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [router]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#fcf9f8]">
-      {/* ── Custom Header ──────────────────────────────────────── */}
+      {/* ── Header ──────────────────────────────────────── */}
       <header className="bg-white border-b border-zinc-200 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center gap-4">
-          {/* Left Group: Back Arrow Icon (no text) + Rentify Logo */}
           <div className="flex items-center gap-3">
             <button
               onClick={() => router.push("/")}
@@ -86,13 +104,9 @@ export default function FavouritePage() {
               <span className="hidden sm:inline">Rentify</span>
             </Link>
           </div>
-
-          {/* Spacer */}
           <div className="flex-grow" />
-
-          {/* Right Group: Saved Count Badge */}
           <span className="text-zinc-500 font-semibold bg-zinc-100 px-3 py-1 rounded-full text-sm whitespace-nowrap">
-            {saved.length} {t("saved", "محفوظ")}
+            {properties.length || favourites.length} {t("saved", "محفوظ")}
           </span>
         </div>
       </header>
@@ -103,7 +117,11 @@ export default function FavouritePage() {
           {t("Favorites", "المفضلة")}
         </h1>
 
-        {saved.length === 0 ? (
+        {loading ? (
+          <div className="flex items-center justify-center py-28">
+            <div className="w-8 h-8 border-4 border-[#ba0036] border-t-transparent rounded-full animate-spin" />
+          </div>
+        ) : properties.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-28 gap-4 text-center">
             <span className="material-symbols-outlined text-6xl text-zinc-200">favorite</span>
             <h2 className="text-xl font-bold text-zinc-600" style={{ fontFamily: "var(--font-headline)" }}>
@@ -125,7 +143,7 @@ export default function FavouritePage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10">
-            {saved.map((p) => (
+            {properties.map((p) => (
               <PropertyCard key={p.id} property={p} />
             ))}
           </div>

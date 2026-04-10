@@ -720,18 +720,21 @@ function AddPageInner() {
                 >
                   <option value="">{t("Select city", "اختر المدينة")}</option>
                   {[
-                    { en: "Amman", ar: "عمان" },
-                    { en: "Irbid", ar: "إربد" },
-                    { en: "Zarqa", ar: "الزرقاء" },
-                    { en: "Aqaba", ar: "العقبة" },
-                    { en: "Madaba", ar: "مادبا" },
-                    { en: "Salt", ar: "السلط" },
-                    { en: "Jerash", ar: "جرش" },
-                    { en: "Ajloun", ar: "عجلون" },
-                    { en: "Karak", ar: "الكرك" },
-                    { en: "Tafilah", ar: "الطفيلة" },
-                    { en: "Ma'an", ar: "معان" },
-                    { en: "Mafraq", ar: "المفرق" },
+                    { en: "Amman, Jordan", ar: "عمّان، الأردن" },
+                    { en: "Irbid, Jordan", ar: "إربد، الأردن" },
+                    { en: "Zarqa, Jordan", ar: "الزرقاء، الأردن" },
+                    { en: "Aqaba, Jordan", ar: "العقبة، الأردن" },
+                    { en: "Madaba, Jordan", ar: "مادبا، الأردن" },
+                    { en: "Salt, Jordan", ar: "السلط، الأردن" },
+                    { en: "Jerash, Jordan", ar: "جرش، الأردن" },
+                    { en: "Ajloun, Jordan", ar: "عجلون، الأردن" },
+                    { en: "Karak, Jordan", ar: "الكرك، الأردن" },
+                    { en: "Tafilah, Jordan", ar: "الطفيلة، الأردن" },
+                    { en: "Ma'an, Jordan", ar: "معان، الأردن" },
+                    { en: "Mafraq, Jordan", ar: "المفرق، الأردن" },
+                    { en: "Petra, Jordan", ar: "البتراء، الأردن" },
+                    { en: "Dead Sea, Jordan", ar: "البحر الميت، الأردن" },
+                    { en: "Wadi Rum, Jordan", ar: "وادي رم، الأردن" },
                   ].map((c) => (
                     <option key={c.en} value={c.en}>{t(c.en, c.ar)}</option>
                   ))}

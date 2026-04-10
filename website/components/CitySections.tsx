@@ -407,7 +407,7 @@ export default function CitySections({ properties }: { properties: Property[] })
       <div className="py-8">
         {cities.map((city) => {
           const cityProperties = properties.filter((p) =>
-            p.location.toLowerCase().includes(city.name.toLowerCase())
+            p.location && city.name && p.location.toLowerCase().includes(city.name.toLowerCase())
           );
           if (cityProperties.length === 0) return null;
           const sub = CITY_SUBTITLES[city.name];

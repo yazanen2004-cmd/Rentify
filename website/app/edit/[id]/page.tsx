@@ -3,55 +3,51 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { useAppStore, type UserProperty } from "@/store/useAppStore";
+import { useAppStore } from "@/store/useAppStore";
 
 const TYPES = ["Apartment", "Independent House", "Chalet", "Studio", "Farm", "Villa"];
-const PERIODS = ["/ month", "/ night", "/ day", "/ year"];
-const PERIODS_AR = ["/ شهر", "/ ليلة", "/ يوم", "/ سنة"];
 
 interface FormData {
   title: string;
-  titleAr: string;
-  type: string;
-  location: string;
-  locationAr: string;
-  beds: number;
-  baths: number;
-  area: number;
-  priceNum: number;
-  pricePeriod: string;
   description: string;
-  descriptionAr: string;
-  amenities: string[];
+  property_type: string;
+  price_per_night: number;
+  bedrooms: number;
+  bathrooms: number;
+  area_sqm: number;
+  location_city: string;
+  rent_type: string;
+  image_url: string;
+  max_guests: number;
 }
 
 export default function EditListingPage() {
   const params = useParams();
   const router = useRouter();
-  const { user, lang, userProperties, updateUserProperty } = useAppStore();
+  const { user, lang } = useAppStore();
   const t = (en: string, ar: string) => (lang === "ar" ? ar : en);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const propertyId = params.id as string;
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
   const [form, setForm] = useState<FormData>({
     title: "",
-    titleAr: "",
-    type: "Apartment",
-    location: "",
-    locationAr: "",
-    beds: 1,
-    baths: 1,
-    area: 0,
-    priceNum: 0,
-    pricePeriod: "/ month",
     description: "",
-    descriptionAr: "",
-    amenities: [],
+    property_type: "Apartment",
+    price_per_night: 0,
+    bedrooms: 1,
+    bathrooms: 1,
+    area_sqm: 0,
+    location_city: "",
+    rent_type: "monthly",
+    image_url: "",
+    max_guests: 1,
   });
   const [images, setImages] = useState<string[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (!user) {
@@ -60,49 +56,94 @@ export default function EditListingPage() {
     }
   }, [user, router]);
 
+  // Fetch property from API
   useEffect(() => {
-    if (user && propertyId) {
-      const property = userProperties.find((p) => p.id === propertyId && p.userId === user.id);
-      if (!property) {
-        router.push("/myown");
-        return;
-      }
+    if (!user || !propertyId) return;
+    const token = useAppStore.getState().token;
+    if (!token) return;
 
-      setForm({
-        title: property.title,
-        titleAr: property.titleAr,
-        type: property.type,
-        location: property.location,
-        locationAr: property.locationAr,
-        beds: property.beds,
-        baths: property.baths,
-        area: property.area,
-        priceNum: property.priceNum,
-        pricePeriod: property.pricePeriod,
-        description: property.description,
-        descriptionAr: property.descriptionAr,
-        amenities: property.amenities || [],
+    fetch(`${apiBase}/api/properties/${propertyId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((r) => r.json())
+      .then((json) => {
+        if (json.success && json.data) {
+          const p = json.data;
+          // Check ownership
+          if (String(p.owner_id) !== String(user.id)) {
+            router.push("/myown");
+            return;
+          }
+          setForm({
+            title: p.title || "",
+            description: p.description || "",
+            property_type: p.property_type || "Apartment",
+            price_per_night: p.price_per_night || 0,
+            bedrooms: p.bedrooms || 1,
+            bathrooms: p.bathrooms || 1,
+            area_sqm: p.area_sqm || 0,
+            location_city: p.location_city || "",
+            rent_type: p.rent_type || "monthly",
+            image_url: p.image_url || "",
+            max_guests: p.max_guests || 1,
+          });
+          // Load existing images
+          const existingImages: string[] = [];
+          if (p.image_url) {
+            existingImages.push(
+              p.image_url.startsWith("http") ? p.image_url : `${apiBase}${p.image_url}`
+            );
+          }
+          if (Array.isArray(p.images)) {
+            p.images.forEach((img: string) => {
+              const url = img.startsWith("http") ? img : `${apiBase}${img}`;
+              if (!existingImages.includes(url)) existingImages.push(url);
+            });
+          }
+          setImages(existingImages);
+          setLoaded(true);
+        } else {
+          router.push("/myown");
+        }
+      })
+      .catch(() => {
+        router.push("/myown");
       });
-      setImages(property.images || []);
-      setLoaded(true);
-    }
-  }, [user, propertyId, userProperties, router]);
+  }, [user, propertyId, apiBase, router]);
 
   function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? []);
-    files.forEach((file) => {
-      if (images.length + files.length > 10) {
-        alert(t("Maximum 10 images allowed.", "الحد الأقصى هو 10 صور."));
+    if (images.length + files.length > 10) {
+      alert(t("Maximum 10 images allowed.", "الحد الأقصى هو 10 صور."));
+      return;
+    }
+    const token = useAppStore.getState().token;
+
+    files.forEach(async (file) => {
+      if (file.size > 5 * 1024 * 1024) {
+        alert(t("Image size must be less than 5MB.", "يجب أن يكون حجم الصورة أقل من 5 ميجابايت."));
         return;
       }
+      const formData = new FormData();
+      formData.append("image", file);
+      try {
+        const res = await fetch(`${apiBase}/api/upload`, {
+          method: "POST",
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          body: formData,
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success) {
+            setImages((prev) => [...prev, `${apiBase}${json.data.url}`]);
+            return;
+          }
+        }
+      } catch {}
+      // Fallback: local base64
       const reader = new FileReader();
       reader.onload = (ev) => {
-        const result = ev.target?.result as string;
-        if (result.length > 5 * 1024 * 1024) {
-          alert(t("Image size must be less than 5MB.", "يجب أن تكون حجم الصورة أقل من 5 ميجابايت."));
-          return;
-        }
-        setImages((prev) => [...prev, result]);
+        setImages((prev) => [...prev, ev.target?.result as string]);
       };
       reader.readAsDataURL(file);
     });
@@ -112,48 +153,41 @@ export default function EditListingPage() {
     setImages((prev) => prev.filter((_, idx) => idx !== i));
   }
 
-  function addAmenity(amenity: string) {
-    if (amenity && !form.amenities.includes(amenity)) {
-      setForm((f) => ({
-        ...f,
-        amenities: [...f.amenities, amenity],
-      }));
-    }
-  }
-
-  function removeAmenity(i: number) {
-    setForm((f) => ({
-      ...f,
-      amenities: f.amenities.filter((_, idx) => idx !== i),
-    }));
-  }
-
   async function saveChanges() {
-    if (images.length < 1) {
-      alert(t("Please provide at least one photo.", "يرجى توفير صورة واحدة على الأقل."));
+    if (!form.title.trim() || !form.location_city.trim()) {
+      setError(t("Please fill in title and location.", "يرجى ملء العنوان والموقع."));
       return;
     }
-    if (!form.title.trim() || !form.location.trim()) {
-      alert(t("Please fill in all required fields.", "يرجى ملء جميع الحقول المطلوبة."));
-      return;
-    }
-
+    setError("");
     setSaving(true);
     try {
-      const priceLabel = `${form.priceNum} JOD`;
-      updateUserProperty(propertyId, user!.id ?? "", {
-        ...form,
-        priceLabel,
-        img: images[0],
-        images,
+      const token = useAppStore.getState().token;
+      const res = await fetch(`${apiBase}/api/properties/${propertyId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          title: form.title,
+          description: form.description,
+          property_type: form.property_type,
+          price_per_night: form.price_per_night,
+          max_guests: form.max_guests,
+          bedrooms: form.bedrooms,
+          location_city: form.location_city,
+          image_url: form.image_url || undefined,
+        }),
       });
-
-      setTimeout(() => {
-        router.push(`/listings/${propertyId}`);
-      }, 300);
-    } catch (error) {
-      console.error(error);
-      alert(t("Failed to save changes.", "فشل حفظ التغييرات."));
+      const json = await res.json();
+      if (json.success) {
+        router.push(`/details/${propertyId}`);
+      } else {
+        setError(json.error || t("Failed to save changes.", "فشل حفظ التغييرات."));
+        setSaving(false);
+      }
+    } catch {
+      setError(t("Unable to connect to server.", "تعذر الاتصال بالخادم."));
       setSaving(false);
     }
   }
@@ -171,12 +205,11 @@ export default function EditListingPage() {
       {/* Header */}
       <header className="bg-white border-b border-zinc-200 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center gap-4">
-          {/* Left Group: Back Button + Logo */}
           <div className="flex items-center gap-3">
             <button
-              onClick={() => router.push(`/listings/${propertyId}`)}
+              onClick={() => router.back()}
               className="flex items-center justify-center w-10 h-10 text-sm font-semibold border border-zinc-200 hover:border-zinc-800 rounded-full transition"
-              title={t("Back to Listing", "العودة للإعلان")}
+              title={t("Back", "رجوع")}
             >
               <span className="material-symbols-outlined text-base">{lang === "ar" ? "arrow_forward" : "arrow_back"}</span>
             </button>
@@ -192,8 +225,6 @@ export default function EditListingPage() {
               <span className="hidden sm:inline">Rentify</span>
             </Link>
           </div>
-
-          {/* Spacer */}
           <div className="flex-grow" />
         </div>
       </header>
@@ -205,6 +236,12 @@ export default function EditListingPage() {
         >
           {t("Edit Listing", "تعديل الإعلان")}
         </h1>
+
+        {error && (
+          <div className="bg-red-50 text-red-700 text-sm px-4 py-3 rounded-xl mb-4 border border-red-200">
+            {error}
+          </div>
+        )}
 
         <div className="bg-white border border-zinc-200 rounded-2xl shadow-sm p-4 md:p-6 space-y-6">
           {/* Title */}
@@ -228,10 +265,10 @@ export default function EditListingPage() {
             </label>
             <input
               type="text"
-              value={form.location}
-              onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
+              value={form.location_city}
+              onChange={(e) => setForm((f) => ({ ...f, location_city: e.target.value }))}
               className="w-full border border-zinc-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-[#FF385C] focus:border-[#FF385C] outline-none"
-              placeholder={t("e.g., Amman, Abdoun", "مثال: عمّان، عبدون")}
+              placeholder={t("e.g., Amman, Jordan", "مثال: عمّان، الأردن")}
             />
           </div>
 
@@ -244,9 +281,9 @@ export default function EditListingPage() {
               {TYPES.map((type) => (
                 <button
                   key={type}
-                  onClick={() => setForm((f) => ({ ...f, type }))}
+                  onClick={() => setForm((f) => ({ ...f, property_type: type }))}
                   className={`p-2.5 rounded-lg border-2 font-semibold text-xs transition-all ${
-                    form.type === type
+                    form.property_type === type
                       ? "border-[#ba0036] bg-red-50 text-[#ba0036]"
                       : "border-zinc-300 text-zinc-700 hover:border-zinc-400"
                   }`}
@@ -263,15 +300,15 @@ export default function EditListingPage() {
             <h3 className="text-sm font-bold mb-3 text-zinc-800" style={{ fontFamily: "var(--font-headline)" }}>
               {t("Property Details", "تفاصيل العقار")}
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
                   {t("Bedrooms", "غرف النوم")}
                 </label>
                 <input
                   type="number"
-                  value={form.beds}
-                  onChange={(e) => setForm((f) => ({ ...f, beds: Math.max(0, parseInt(e.target.value) || 0) }))}
+                  value={form.bedrooms}
+                  onChange={(e) => setForm((f) => ({ ...f, bedrooms: Math.max(0, parseInt(e.target.value) || 0) }))}
                   min={0}
                   className="w-full border border-zinc-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-[#FF385C] focus:border-[#FF385C] outline-none"
                 />
@@ -282,8 +319,8 @@ export default function EditListingPage() {
                 </label>
                 <input
                   type="number"
-                  value={form.baths}
-                  onChange={(e) => setForm((f) => ({ ...f, baths: Math.max(0, parseInt(e.target.value) || 0) }))}
+                  value={form.bathrooms}
+                  onChange={(e) => setForm((f) => ({ ...f, bathrooms: Math.max(0, parseInt(e.target.value) || 0) }))}
                   min={0}
                   className="w-full border border-zinc-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-[#FF385C] focus:border-[#FF385C] outline-none"
                 />
@@ -294,9 +331,21 @@ export default function EditListingPage() {
                 </label>
                 <input
                   type="number"
-                  value={form.area}
-                  onChange={(e) => setForm((f) => ({ ...f, area: Math.max(0, parseInt(e.target.value) || 0) }))}
+                  value={form.area_sqm}
+                  onChange={(e) => setForm((f) => ({ ...f, area_sqm: Math.max(0, parseInt(e.target.value) || 0) }))}
                   min={0}
+                  className="w-full border border-zinc-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-[#FF385C] focus:border-[#FF385C] outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
+                  {t("Max Guests", "أقصى عدد ضيوف")}
+                </label>
+                <input
+                  type="number"
+                  value={form.max_guests}
+                  onChange={(e) => setForm((f) => ({ ...f, max_guests: Math.max(1, parseInt(e.target.value) || 1) }))}
+                  min={1}
                   className="w-full border border-zinc-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-[#FF385C] focus:border-[#FF385C] outline-none"
                 />
               </div>
@@ -315,26 +364,24 @@ export default function EditListingPage() {
                 </label>
                 <input
                   type="number"
-                  value={form.priceNum}
-                  onChange={(e) => setForm((f) => ({ ...f, priceNum: Math.max(0, parseInt(e.target.value) || 0) }))}
+                  value={form.price_per_night}
+                  onChange={(e) => setForm((f) => ({ ...f, price_per_night: Math.max(0, parseInt(e.target.value) || 0) }))}
                   min={0}
                   className="w-full border border-zinc-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-[#FF385C] focus:border-[#FF385C] outline-none"
                 />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
-                  {t("Period", "الفترة")}
+                  {t("Rent Type", "نوع الإيجار")}
                 </label>
                 <select
-                  value={form.pricePeriod}
-                  onChange={(e) => setForm((f) => ({ ...f, pricePeriod: e.target.value }))}
+                  value={form.rent_type}
+                  onChange={(e) => setForm((f) => ({ ...f, rent_type: e.target.value }))}
                   className="w-full border border-zinc-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-[#FF385C] focus:border-[#FF385C] outline-none"
                 >
-                  {(lang === "ar" ? PERIODS_AR : PERIODS).map((period) => (
-                    <option key={period} value={period}>
-                      {period}
-                    </option>
-                  ))}
+                  <option value="daily">{t("Daily", "يومي")}</option>
+                  <option value="monthly">{t("Monthly", "شهري")}</option>
+                  <option value="yearly">{t("Yearly", "سنوي")}</option>
                 </select>
               </div>
             </div>
@@ -416,14 +463,14 @@ export default function EditListingPage() {
               className="w-full sm:w-auto px-8 bg-[#FF385C] hover:bg-[#ba0036] text-white font-bold py-2.5 rounded-lg text-sm transition-colors disabled:opacity-50"
               style={{ fontFamily: "var(--font-headline)" }}
             >
-              {saving ? t("Saving...", "جاري...") : t("Save", "حفظ")}
+              {saving ? t("Saving...", "جاري الحفظ...") : t("Save Changes", "حفظ التغييرات")}
             </button>
-            <Link
-              href={`/listings/${propertyId}`}
+            <button
+              onClick={() => router.back()}
               className="w-full sm:w-auto text-zinc-500 hover:text-zinc-700 font-semibold p-1.5 text-xs underline transition-colors text-center"
             >
               {t("Cancel", "إلغاء")}
-            </Link>
+            </button>
           </div>
         </div>
       </main>

@@ -139,7 +139,7 @@ const getPublicCities = async (req, res) => {
         c.name, c.name_ar, c.hero_image, c.landmarks,
         COUNT(p.id) AS property_count
       FROM cities c
-      LEFT JOIN properties p ON p.location_city = c.name AND p.status = 'Available'
+      LEFT JOIN properties p ON p.location_city ILIKE c.name AND p.status = 'Available'
       GROUP BY c.id
       ORDER BY property_count DESC, c.name
     `);
