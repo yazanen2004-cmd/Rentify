@@ -237,7 +237,10 @@ const getNotifications = async (req, res) => {
 // @route   PATCH /api/settings/notifications/read
 const markNotificationsRead = async (req, res) => {
   try {
-    const { ids } = req.body; // array of IDs, or "all"
+    const ids = req.body?.ids; // array of IDs, or "all"
+    if (!ids || (!Array.isArray(ids) && ids !== 'all')) {
+      return res.status(400).json({ success: false, error: 'ids is required and must be an array of notification IDs or "all"' });
+    }
     if (ids === 'all') {
       await db.query('UPDATE notifications SET is_read = true WHERE user_id = $1', [req.user.id]);
     } else if (Array.isArray(ids)) {

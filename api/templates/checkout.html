@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Rentify - Confirm and Pay</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-surface-variant": "#5c3f41",
+              "on-primary": "#ffffff",
+              "surface-tint": "#be0038",
+              "on-secondary-container": "#636262",
+              "on-tertiary": "#ffffff",
+              "on-primary-fixed": "#40000d",
+              "tertiary-fixed-dim": "#c6c6c6",
+              "surface-bright": "#fcf9f8",
+              "on-primary-fixed-variant": "#920029",
+              "tertiary": "#5b5c5c",
+              "primary": "#ba0036",
+              "surface-dim": "#dcd9d9",
+              "on-tertiary-container": "#fdfcfc",
+              "tertiary-fixed": "#e2e2e2",
+              "surface-container": "#f0eded",
+              "secondary": "#5f5e5e",
+              "on-error-container": "#93000a",
+              "error": "#ba1a1a",
+              "tertiary-container": "#737575",
+              "surface": "#fcf9f8",
+              "background": "#fcf9f8",
+              "surface-container-low": "#f6f3f2",
+              "on-secondary": "#ffffff",
+              "primary-container": "#e21e4a",
+              "inverse-primary": "#ffb2b6",
+              "outline-variant": "#e5bdbe",
+              "surface-variant": "#e5e2e1",
+              "secondary-fixed": "#e5e2e1",
+              "primary-fixed": "#ffdada",
+              "on-error": "#ffffff",
+              "error-container": "#ffdad6",
+              "surface-container-highest": "#e5e2e1",
+              "on-tertiary-fixed-variant": "#454747",
+              "on-tertiary-fixed": "#1a1c1c",
+              "on-surface": "#1b1c1c",
+              "surface-container-high": "#eae7e7",
+              "inverse-surface": "#303030",
+              "on-secondary-fixed": "#1b1c1c",
+              "on-secondary-fixed-variant": "#474746",
+              "primary-fixed-dim": "#ffb2b6",
+              "outline": "#906f70",
+              "on-primary-container": "#fffbff",
+              "secondary-fixed-dim": "#c8c6c5",
+              "surface-container-lowest": "#ffffff",
+              "secondary-container": "#e2dfde",
+              "on-background": "#1b1c1c",
+              "inverse-on-surface": "#f3f0ef"
+            },
+            fontFamily: {
+              "headline": ["Plus Jakarta Sans"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        display: inline-block;
+        line-height: 1;
+        text-transform: none;
+        letter-spacing: normal;
+        word-wrap: normal;
+        white-space: nowrap;
+        direction: ltr;
+      }
+      body { font-family: 'Inter', sans-serif; background-color: #fcf9f8; }
+      h1, h2, h3 { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="text-on-surface">
+<!-- Top Navigation Bar -->
+<nav class="bg-[#fcf9f8] backdrop-blur-xl sticky top-0 z-50 w-full border-b-[0.5px] border-zinc-200/50 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
+<div class="max-w-[2520px] mx-auto xl:px-20 md:px-10 sm:px-2 px-4 flex justify-between items-center h-20">
+<a href="/" class="text-[#FF385C] text-2xl font-bold tracking-tighter cursor-pointer">Rentify</a>
+</div>
+</nav>
+
+<main class="max-w-5xl mx-auto px-4 md:px-10 py-12">
+<!-- Back -->
+<a href="/property" class="inline-flex items-center gap-2 mb-8 hover:underline font-semibold">
+<span class="material-symbols-outlined">arrow_back</span>
+Confirm and pay
+</a>
+
+<div class="flex flex-col md:flex-row gap-12">
+<!-- Left: Payment Form -->
+<div class="flex-grow">
+<!-- Trip Details -->
+<section class="mb-8">
+<h2 class="text-2xl font-bold mb-6">Your trip</h2>
+<div class="space-y-4">
+<div class="flex justify-between items-start">
+<div>
+<p class="font-semibold">Dates</p>
+<p class="text-tertiary text-sm">May 14 - 21</p>
+</div>
+<button class="text-sm font-semibold underline">Edit</button>
+</div>
+<div class="flex justify-between items-start">
+<div>
+<p class="font-semibold">Guests</p>
+<p class="text-tertiary text-sm">1 guest</p>
+</div>
+<button class="text-sm font-semibold underline">Edit</button>
+</div>
+</div>
+</section>
+
+<hr class="border-zinc-200 mb-8"/>
+
+<!-- Payment Method -->
+<section class="mb-8">
+<h2 class="text-2xl font-bold mb-6">Pay with</h2>
+<div class="border border-zinc-300 rounded-xl overflow-hidden mb-4">
+<div class="p-4 flex items-center justify-between">
+<span class="text-sm">Credit or debit card</span>
+<div class="flex gap-2">
+<span class="material-symbols-outlined text-tertiary">credit_card</span>
+</div>
+</div>
+</div>
+<div class="space-y-4">
+<div class="border border-zinc-300 rounded-xl overflow-hidden">
+<div class="p-3">
+<label class="block text-[10px] font-extrabold uppercase tracking-wider mb-1">Card number</label>
+<input type="text" placeholder="1234 5678 9012 3456" class="w-full text-sm border-0 p-0 focus:ring-0 bg-transparent placeholder-tertiary"/>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div class="border border-zinc-300 rounded-xl overflow-hidden">
+<div class="p-3">
+<label class="block text-[10px] font-extrabold uppercase tracking-wider mb-1">Expiration</label>
+<input type="text" placeholder="MM/YY" class="w-full text-sm border-0 p-0 focus:ring-0 bg-transparent placeholder-tertiary"/>
+</div>
+</div>
+<div class="border border-zinc-300 rounded-xl overflow-hidden">
+<div class="p-3">
+<label class="block text-[10px] font-extrabold uppercase tracking-wider mb-1">CVV</label>
+<input type="text" placeholder="123" class="w-full text-sm border-0 p-0 focus:ring-0 bg-transparent placeholder-tertiary"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<hr class="border-zinc-200 mb-8"/>
+
+<!-- Cancellation Policy -->
+<section class="mb-8">
+<h2 class="text-2xl font-bold mb-4">Cancellation policy</h2>
+<p class="text-tertiary text-sm leading-relaxed">Free cancellation for 48 hours. Cancel before May 7 for a partial refund. <a href="/contact" class="font-semibold text-on-surface underline">Learn more</a></p>
+</section>
+
+<!-- Confirm Button -->
+<button class="w-full py-4 bg-[#FF385C] hover:bg-[#ba0036] text-white font-bold rounded-xl transition-all active:scale-[0.98] text-lg mb-4">
+Confirm and pay
+</button>
+</div>
+
+<!-- Right: Booking Summary -->
+<div class="w-full md:w-[380px] shrink-0">
+<div class="sticky top-28 p-6 bg-surface-container-lowest border border-zinc-200/60 rounded-3xl shadow-[0_12px_40px_rgba(27,28,28,0.06)]">
+<!-- Property Preview -->
+<div class="flex gap-4 pb-6 border-b border-zinc-200 mb-6">
+<div class="w-[120px] h-[100px] rounded-xl overflow-hidden shrink-0 bg-surface-container-low">
+<img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAo0R8cNHoDBaBynehrpMnEDfcH6IUYkfyH2kUH8cMIdwOLLLVo4dO0N5VEVwX4ienqVYnGuk9g7nZQGdStKLyuQtaGkAHel-KzpfwiqKgGpkobh2DPQPYTByuPVjnLgmmlXhTTmFr6r69FdsWWFrOWO-dF3bVPblTjANgmuB6FsUTGP_Y-VfsTfEynKGrd_WgwGX_n6WlvzYvLoHkn12q1sr-m7kg4fDwisOPZivNN6hwIFwzteVHCGqh1MHgd0h5Lv1IwkTZHew" alt="Modern Lakeside Retreat"/>
+</div>
+<div>
+<p class="text-xs text-tertiary">Entire home</p>
+<p class="font-semibold text-sm">Modern Lakeside Retreat</p>
+<div class="flex items-center gap-1 text-xs mt-1">
+<span class="material-symbols-outlined text-[12px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.98 (124 reviews)</span>
+</div>
+</div>
+</div>
+<!-- Price Breakdown -->
+<h3 class="text-xl font-bold mb-4">Price details</h3>
+<div class="space-y-3 mb-6">
+<div class="flex justify-between text-sm">
+<span class="underline">$850 x 7 nights</span>
+<span>$5,950</span>
+</div>
+<div class="flex justify-between text-sm">
+<span class="underline">Cleaning fee</span>
+<span>$150</span>
+</div>
+<div class="flex justify-between text-sm">
+<span class="underline">Rentify service fee</span>
+<span>$860</span>
+</div>
+</div>
+<div class="border-t border-zinc-200 pt-4 flex justify-between">
+<span class="font-bold">Total (USD)</span>
+<span class="font-bold">$6,960</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+
+<!-- Footer -->
+<footer class="w-full border-t border-zinc-200 bg-[#fcf9f8]">
+<div class="max-w-[2520px] mx-auto xl:px-20 md:px-10 sm:px-2 px-4 py-8">
+<div class="flex flex-col md:flex-row justify-between items-center gap-4">
+<p class="text-sm text-zinc-600">© 2024 Rentify, Inc. · Privacy · Terms · Sitemap</p>
+<div class="flex gap-6">
+<span class="flex items-center gap-2 text-sm font-semibold cursor-pointer">
+<span class="material-symbols-outlined text-[18px]">language</span>
+English (US)
+</span>
+<span class="flex items-center gap-2 text-sm font-semibold cursor-pointer">$ USD</span>
+</div>
+</div>
+</div>
+</footer>
+</body></html>

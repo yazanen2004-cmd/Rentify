@@ -17,6 +17,8 @@ class BookingCreate(BaseModel):
 
     @model_validator(mode="after")
     def check_dates(self):
+        if self.check_in < date.today():
+            raise ValueError("check_in must be today or in the future")
         if self.check_out <= self.check_in:
             raise ValueError("check_out must be after check_in")
         return self

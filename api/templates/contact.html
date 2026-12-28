@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Rentify - Help Center</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-surface-variant": "#5c3f41",
+              "on-primary": "#ffffff",
+              "surface-tint": "#be0038",
+              "on-secondary-container": "#636262",
+              "on-tertiary": "#ffffff",
+              "on-primary-fixed": "#40000d",
+              "tertiary-fixed-dim": "#c6c6c6",
+              "surface-bright": "#fcf9f8",
+              "on-primary-fixed-variant": "#920029",
+              "tertiary": "#5b5c5c",
+              "primary": "#ba0036",
+              "surface-dim": "#dcd9d9",
+              "on-tertiary-container": "#fdfcfc",
+              "tertiary-fixed": "#e2e2e2",
+              "surface-container": "#f0eded",
+              "secondary": "#5f5e5e",
+              "on-error-container": "#93000a",
+              "error": "#ba1a1a",
+              "tertiary-container": "#737575",
+              "surface": "#fcf9f8",
+              "background": "#fcf9f8",
+              "surface-container-low": "#f6f3f2",
+              "on-secondary": "#ffffff",
+              "primary-container": "#e21e4a",
+              "inverse-primary": "#ffb2b6",
+              "outline-variant": "#e5bdbe",
+              "surface-variant": "#e5e2e1",
+              "secondary-fixed": "#e5e2e1",
+              "primary-fixed": "#ffdada",
+              "on-error": "#ffffff",
+              "error-container": "#ffdad6",
+              "surface-container-highest": "#e5e2e1",
+              "on-tertiary-fixed-variant": "#454747",
+              "on-tertiary-fixed": "#1a1c1c",
+              "on-surface": "#1b1c1c",
+              "surface-container-high": "#eae7e7",
+              "inverse-surface": "#303030",
+              "on-secondary-fixed": "#1b1c1c",
+              "on-secondary-fixed-variant": "#474746",
+              "primary-fixed-dim": "#ffb2b6",
+              "outline": "#906f70",
+              "on-primary-container": "#fffbff",
+              "secondary-fixed-dim": "#c8c6c5",
+              "surface-container-lowest": "#ffffff",
+              "secondary-container": "#e2dfde",
+              "on-background": "#1b1c1c",
+              "inverse-on-surface": "#f3f0ef"
+            },
+            fontFamily: {
+              "headline": ["Plus Jakarta Sans"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        display: inline-block;
+        line-height: 1;
+        text-transform: none;
+        letter-spacing: normal;
+        word-wrap: normal;
+        white-space: nowrap;
+        direction: ltr;
+      }
+      body { font-family: 'Inter', sans-serif; background-color: #fcf9f8; }
+      h1, h2, h3 { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="text-on-surface">
+<!-- Top Navigation Bar -->
+<nav class="bg-[#fcf9f8] backdrop-blur-xl sticky top-0 z-50 w-full border-b-[0.5px] border-zinc-200/50 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
+<div class="max-w-[2520px] mx-auto xl:px-20 md:px-10 sm:px-2 px-4 flex justify-between items-center h-20">
+<a href="/" class="text-[#FF385C] text-2xl font-bold tracking-tighter cursor-pointer">Rentify</a>
+<div class="flex items-center gap-4">
+<a href="/hosting" class="hidden lg:block text-sm font-semibold py-3 px-4 rounded-full hover:bg-zinc-100 transition-colors cursor-pointer">Rentify your home</a>
+<a href="/login" class="flex items-center gap-3 border border-surface-container-highest rounded-full p-2 pl-4 hover:shadow-md transition-shadow cursor-pointer bg-surface-container-lowest">
+<span class="material-symbols-outlined">menu</span>
+<span class="material-symbols-outlined text-zinc-500 text-3xl" style="font-variation-settings: 'FILL' 1;">account_circle</span>
+</a>
+</div>
+</div>
+</nav>
+
+<main class="max-w-[2520px] mx-auto xl:px-20 md:px-10 sm:px-2 px-4 py-12">
+<!-- Hero -->
+<section class="text-center mb-16">
+<h1 class="font-headline text-4xl lg:text-5xl font-extrabold tracking-tight mb-4">How can we help?</h1>
+<div class="max-w-xl mx-auto">
+<div class="flex items-center border border-zinc-300 rounded-full px-6 py-4 shadow-sm hover:shadow-md transition-shadow bg-white">
+<span class="material-symbols-outlined text-tertiary mr-3">search</span>
+<input type="text" placeholder="Search how-tos and more" class="w-full text-sm border-0 p-0 focus:ring-0 bg-transparent placeholder-tertiary"/>
+</div>
+</div>
+</section>
+
+<!-- Help Topics -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+<div class="bg-surface-container-low p-8 rounded-3xl hover:shadow-md transition-all cursor-pointer">
+<span class="material-symbols-outlined text-primary text-4xl mb-4" style="font-variation-settings: 'FILL' 1;">home</span>
+<h3 class="text-xl font-bold mb-2">Booking &amp; stays</h3>
+<p class="text-tertiary text-sm leading-relaxed">Manage reservations, check-in details, and get help with your upcoming trip.</p>
+</div>
+<div class="bg-surface-container-low p-8 rounded-3xl hover:shadow-md transition-all cursor-pointer">
+<span class="material-symbols-outlined text-primary text-4xl mb-4" style="font-variation-settings: 'FILL' 1;">payments</span>
+<h3 class="text-xl font-bold mb-2">Payments &amp; refunds</h3>
+<p class="text-tertiary text-sm leading-relaxed">Questions about pricing, payment methods, coupons, and refund policies.</p>
+</div>
+<div class="bg-surface-container-low p-8 rounded-3xl hover:shadow-md transition-all cursor-pointer">
+<span class="material-symbols-outlined text-primary text-4xl mb-4" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+<h3 class="text-xl font-bold mb-2">Safety &amp; accessibility</h3>
+<p class="text-tertiary text-sm leading-relaxed">Report concerns, learn about our policies, and accessibility features.</p>
+</div>
+</section>
+
+<!-- Contact Form -->
+<section class="max-w-2xl mx-auto mb-16">
+<h2 class="font-headline text-3xl font-bold mb-8 text-center">Contact us</h2>
+<div class="bg-surface-container-lowest border border-zinc-200/60 rounded-3xl shadow-[0_12px_40px_rgba(27,28,28,0.06)] p-8">
+<div class="space-y-4">
+<div>
+<label class="block text-[10px] font-extrabold uppercase tracking-wider mb-2">Your name</label>
+<input type="text" placeholder="Full name" class="w-full border border-zinc-300 rounded-xl p-3 text-sm focus:ring-primary focus:border-primary bg-transparent"/>
+</div>
+<div>
+<label class="block text-[10px] font-extrabold uppercase tracking-wider mb-2">Email address</label>
+<input type="email" placeholder="you@example.com" class="w-full border border-zinc-300 rounded-xl p-3 text-sm focus:ring-primary focus:border-primary bg-transparent"/>
+</div>
+<div>
+<label class="block text-[10px] font-extrabold uppercase tracking-wider mb-2">Topic</label>
+<select class="w-full border border-zinc-300 rounded-xl p-3 text-sm focus:ring-primary focus:border-primary bg-transparent">
+<option>Booking issue</option>
+<option>Payment question</option>
+<option>Account help</option>
+<option>Hosting question</option>
+<option>Safety concern</option>
+<option>Other</option>
+</select>
+</div>
+<div>
+<label class="block text-[10px] font-extrabold uppercase tracking-wider mb-2">Message</label>
+<textarea rows="5" placeholder="Describe your issue or question..." class="w-full border border-zinc-300 rounded-xl p-3 text-sm focus:ring-primary focus:border-primary bg-transparent resize-none"></textarea>
+</div>
+<button class="w-full py-4 bg-[#FF385C] hover:bg-[#ba0036] text-white font-bold rounded-xl transition-all active:scale-[0.98] text-lg">
+Send message
+</button>
+</div>
+</div>
+</section>
+</main>
+
+<!-- Footer -->
+<footer class="w-full border-t border-zinc-200 bg-[#fcf9f8]">
+<div class="max-w-[2520px] mx-auto xl:px-20 md:px-10 sm:px-2 px-4 py-12">
+<div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+<div>
+<h4 class="font-bold mb-4 text-on-surface">Support</h4>
+<ul class="space-y-3">
+<li><a class="text-sm text-zinc-600 hover:text-[#FF385C] transition-colors" href="/contact">Help Center</a></li>
+<li><a class="text-sm text-zinc-600 hover:text-[#FF385C] transition-colors" href="/contact">AirCover</a></li>
+<li><a class="text-sm text-zinc-600 hover:text-[#FF385C] transition-colors" href="/contact">Anti-discrimination</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-bold mb-4 text-on-surface">Hosting</h4>
+<ul class="space-y-3">
+<li><a class="text-sm text-zinc-600 hover:text-[#FF385C] transition-colors" href="/hosting">Rentify your home</a></li>
+<li><a class="text-sm text-zinc-600 hover:text-[#FF385C] transition-colors" href="/hosting">AirCover for Hosts</a></li>
+<li><a class="text-sm text-zinc-600 hover:text-[#FF385C] transition-colors" href="/hosting">Hosting resources</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-bold mb-4 text-on-surface">Rentify</h4>
+<ul class="space-y-3">
+<li><a class="text-sm text-zinc-600 hover:text-[#FF385C] transition-colors" href="/contact">Newsroom</a></li>
+<li><a class="text-sm text-zinc-600 hover:text-[#FF385C] transition-colors" href="/contact">Careers</a></li>
+<li><a class="text-sm text-zinc-600 hover:text-[#FF385C] transition-colors" href="/contact">Investors</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-bold mb-4 text-on-surface">Social</h4>
+<div class="flex gap-4">
+<span class="material-symbols-outlined text-zinc-600 cursor-pointer hover:text-primary transition-colors">public</span>
+<span class="material-symbols-outlined text-zinc-600 cursor-pointer hover:text-primary transition-colors">chat</span>
+<span class="material-symbols-outlined text-zinc-600 cursor-pointer hover:text-primary transition-colors">share</span>
+</div>
+</div>
+</div>
+<div class="mt-12 pt-8 border-t border-zinc-200 flex flex-col md:flex-row justify-between items-center gap-4">
+<p class="text-sm text-zinc-600">© 2024 Rentify, Inc. · Privacy · Terms · Sitemap</p>
+<div class="flex gap-6">
+<span class="flex items-center gap-2 text-sm font-semibold cursor-pointer">
+<span class="material-symbols-outlined text-[18px]">language</span>
+English (US)
+</span>
+<span class="flex items-center gap-2 text-sm font-semibold cursor-pointer">$ USD</span>
+</div>
+</div>
+</div>
+</footer>
+</body></html>

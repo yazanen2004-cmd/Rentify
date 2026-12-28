@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Rentify - Map Search</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-surface-variant": "#5c3f41",
+              "on-primary": "#ffffff",
+              "surface-tint": "#be0038",
+              "on-secondary-container": "#636262",
+              "on-tertiary": "#ffffff",
+              "on-primary-fixed": "#40000d",
+              "tertiary-fixed-dim": "#c6c6c6",
+              "surface-bright": "#fcf9f8",
+              "on-primary-fixed-variant": "#920029",
+              "tertiary": "#5b5c5c",
+              "primary": "#ba0036",
+              "surface-dim": "#dcd9d9",
+              "on-tertiary-container": "#fdfcfc",
+              "tertiary-fixed": "#e2e2e2",
+              "surface-container": "#f0eded",
+              "secondary": "#5f5e5e",
+              "on-error-container": "#93000a",
+              "error": "#ba1a1a",
+              "tertiary-container": "#737575",
+              "surface": "#fcf9f8",
+              "background": "#fcf9f8",
+              "surface-container-low": "#f6f3f2",
+              "on-secondary": "#ffffff",
+              "primary-container": "#e21e4a",
+              "inverse-primary": "#ffb2b6",
+              "outline-variant": "#e5bdbe",
+              "surface-variant": "#e5e2e1",
+              "secondary-fixed": "#e5e2e1",
+              "primary-fixed": "#ffdada",
+              "on-error": "#ffffff",
+              "error-container": "#ffdad6",
+              "surface-container-highest": "#e5e2e1",
+              "on-tertiary-fixed-variant": "#454747",
+              "on-tertiary-fixed": "#1a1c1c",
+              "on-surface": "#1b1c1c",
+              "surface-container-high": "#eae7e7",
+              "inverse-surface": "#303030",
+              "on-secondary-fixed": "#1b1c1c",
+              "on-secondary-fixed-variant": "#474746",
+              "primary-fixed-dim": "#ffb2b6",
+              "outline": "#906f70",
+              "on-primary-container": "#fffbff",
+              "secondary-fixed-dim": "#c8c6c5",
+              "surface-container-lowest": "#ffffff",
+              "secondary-container": "#e2dfde",
+              "on-background": "#1b1c1c",
+              "inverse-on-surface": "#f3f0ef"
+            },
+            fontFamily: {
+              "headline": ["Plus Jakarta Sans"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        display: inline-block;
+        line-height: 1;
+        text-transform: none;
+        letter-spacing: normal;
+        word-wrap: normal;
+        white-space: nowrap;
+        direction: ltr;
+      }
+      body { font-family: 'Inter', sans-serif; background-color: #fcf9f8; margin: 0; }
+      h1, h2, h3 { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="text-on-surface overflow-hidden">
+<!-- Top Navigation Bar -->
+<nav class="bg-[#fcf9f8] backdrop-blur-xl sticky top-0 z-50 w-full border-b-[0.5px] border-zinc-200/50 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
+<div class="max-w-[2520px] mx-auto xl:px-20 md:px-10 sm:px-2 px-4 flex justify-between items-center h-16">
+<a href="/" class="text-[#FF385C] text-2xl font-bold tracking-tighter cursor-pointer">Rentify</a>
+<div class="hidden md:flex items-center border border-surface-container-highest rounded-full py-2 px-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer bg-surface-container-lowest">
+<span class="text-sm font-semibold px-4 border-r border-surface-container-high">Anywhere</span>
+<span class="text-sm font-semibold px-4 border-r border-surface-container-high">Any week</span>
+<span class="text-sm font-normal px-4 text-tertiary">Add guests</span>
+<div class="bg-primary p-2 rounded-full text-white flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">search</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<a href="/search" class="text-sm font-semibold py-2 px-4 rounded-full hover:bg-zinc-100 transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[18px]">list</span>
+Show list
+</a>
+<a href="/login" class="flex items-center gap-3 border border-surface-container-highest rounded-full p-2 pl-4 hover:shadow-md transition-shadow cursor-pointer bg-surface-container-lowest">
+<span class="material-symbols-outlined">menu</span>
+<span class="material-symbols-outlined text-zinc-500 text-3xl" style="font-variation-settings: 'FILL' 1;">account_circle</span>
+</a>
+</div>
+</div>
+</nav>
+
+<!-- Map + Sidebar Layout -->
+<div class="flex h-[calc(100vh-64px)]">
+<!-- Sidebar Listings -->
+<div class="w-full md:w-[480px] lg:w-[560px] overflow-y-auto p-6 border-r border-zinc-200 shrink-0">
+<p class="text-sm text-tertiary mb-4">Over 1,000 places</p>
+<h2 class="text-2xl font-bold mb-6">Stays in the area</h2>
+<div class="space-y-6">
+<!-- Listing 1 -->
+<a href="/property" class="flex gap-4 group cursor-pointer">
+<div class="w-[140px] h-[100px] rounded-xl overflow-hidden shrink-0 bg-surface-container-low">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAo0R8cNHoDBaBynehrpMnEDfcH6IUYkfyH2kUH8cMIdwOLLLVo4dO0N5VEVwX4ienqVYnGuk9g7nZQGdStKLyuQtaGkAHel-KzpfwiqKgGpkobh2DPQPYTByuPVjnLgmmlXhTTmFr6r69FdsWWFrOWO-dF3bVPblTjANgmuB6FsUTGP_Y-VfsTfEynKGrd_WgwGX_n6WlvzYvLoHkn12q1sr-m7kg4fDwisOPZivNN6hwIFwzteVHCGqh1MHgd0h5Lv1IwkTZHew" alt="Lakeside Retreat"/>
+</div>
+<div class="flex-grow">
+<p class="text-tertiary text-xs">Entire home in Lake Tahoe</p>
+<p class="font-semibold text-sm mb-1">Modern Lakeside Retreat</p>
+<p class="text-tertiary text-xs">4 bedrooms · 5 beds · 3 baths</p>
+<div class="flex items-center gap-1 mt-2 text-sm">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.98</span>
+<span class="text-tertiary ml-2"><span class="font-semibold text-on-surface">$850</span> night</span>
+</div>
+</div>
+</a>
+<!-- Listing 2 -->
+<a href="/property" class="flex gap-4 group cursor-pointer">
+<div class="w-[140px] h-[100px] rounded-xl overflow-hidden shrink-0 bg-surface-container-low">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAUEfWj8esO-46ajot7B5pfb0erZ8PUOtSds3rZNyDKbuzuU7p4_onHt9pSSYTk9SNwIgnotCOl-WTHCBX9ofV4S37kuqPp6dDyB-VcUbdJ4cwRyn2sjYS32T2SBre66KF1CMZkTF2vZy-JGyhh0k2bp3dLwqgJahdRUz29G7JXw371vjRa_RsCr7h6_bwuSd31M_3w9_v8RCDhLI7hidtm8zS8rq5M8INU4d8oOgfPKrL_oHzAGfINQe6vgamiy9zcdoL9qJwNug" alt="Mountain Cabin"/>
+</div>
+<div class="flex-grow">
+<p class="text-tertiary text-xs">Cabin in Aspen</p>
+<p class="font-semibold text-sm mb-1">Cozy Mountain Cabin</p>
+<p class="text-tertiary text-xs">2 bedrooms · 3 beds · 1 bath</p>
+<div class="flex items-center gap-1 mt-2 text-sm">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.95</span>
+<span class="text-tertiary ml-2"><span class="font-semibold text-on-surface">$680</span> night</span>
+</div>
+</div>
+</a>
+<!-- Listing 3 -->
+<a href="/property" class="flex gap-4 group cursor-pointer">
+<div class="w-[140px] h-[100px] rounded-xl overflow-hidden shrink-0 bg-surface-container-low">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCj6kD6S5qi58XOWcSLrMm3uHm8VCmvHfIA1xhslFXIJWLUQSsxpqqaLEGanCmviME0gzifbc7I8lpAPQLfWIX9Egv0Vaww1msNHGFoSBLBi9jmH7jWJE5xTk5Auar2TrjNf3h20rEW6vRPG3mAkgXwr85QQSQr5n_3IdsuqNp-QxUpwZzfv7_T7Y_fdZLguyJfJloD4QJ88hU3SLKaYM7SdfH2ZxzAt7EN2SefC34g4s7YpgwfNjmVDv0orCfkKP-nS3COCznndw" alt="Beach House"/>
+</div>
+<div class="flex-grow">
+<p class="text-tertiary text-xs">Beach house in Malibu</p>
+<p class="font-semibold text-sm mb-1">Oceanfront Beach House</p>
+<p class="text-tertiary text-xs">5 bedrooms · 6 beds · 4 baths</p>
+<div class="flex items-center gap-1 mt-2 text-sm">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.89</span>
+<span class="text-tertiary ml-2"><span class="font-semibold text-on-surface">$1,200</span> night</span>
+</div>
+</div>
+</a>
+</div>
+</div>
+<!-- Map Area -->
+<div class="flex-grow bg-surface-container-low relative hidden md:flex items-center justify-center">
+<div class="text-center">
+<span class="material-symbols-outlined text-8xl text-tertiary mb-4">map</span>
+<p class="text-tertiary text-lg font-semibold">Interactive map</p>
+<p class="text-tertiary text-sm mt-1">Map integration will appear here</p>
+</div>
+<!-- Price Markers -->
+<div class="absolute top-1/4 left-1/4 bg-white px-3 py-1.5 rounded-full shadow-md font-semibold text-sm cursor-pointer hover:scale-110 transition-transform">$850</div>
+<div class="absolute top-1/3 right-1/3 bg-white px-3 py-1.5 rounded-full shadow-md font-semibold text-sm cursor-pointer hover:scale-110 transition-transform">$680</div>
+<div class="absolute bottom-1/3 left-1/3 bg-white px-3 py-1.5 rounded-full shadow-md font-semibold text-sm cursor-pointer hover:scale-110 transition-transform">$1,200</div>
+<div class="absolute top-1/2 right-1/4 bg-on-surface text-white px-3 py-1.5 rounded-full shadow-md font-semibold text-sm cursor-pointer hover:scale-110 transition-transform">$420</div>
+</div>
+</div>
+</body></html>

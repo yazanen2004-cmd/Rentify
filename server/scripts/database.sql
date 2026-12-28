@@ -44,3 +44,14 @@ CREATE TABLE system_settings (
     maintenance_mode BOOLEAN DEFAULT false,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE message_reports (
+    id SERIAL PRIMARY KEY,
+    reporter_id INT REFERENCES users(id),
+    message_id INT REFERENCES messages(id),
+    reason VARCHAR(50) NOT NULL,
+    details TEXT,
+    status VARCHAR(50) DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (reporter_id, message_id)
+);
